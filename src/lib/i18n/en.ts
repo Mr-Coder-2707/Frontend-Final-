@@ -87,8 +87,8 @@ export const en = {
         "Calculate, analyze, and reduce your carbon footprint with AI-powered insights, built for Egyptian businesses and a more sustainable future.",
       getStarted: "Get Started",
       watchDemo: "Watch Demo",
-      mascotAlt: "CARBONA environmental guardian holding a CO₂ calculator",
-      bgAlt: "Nile riverside cement plant at golden sunset with the pyramids in the distance",
+      earthAlt:
+        "Sculpted 3D earth with a location pin marking Egypt, Africa and Europe facing forward",
     },
     capabilities: {
       title: "Key capabilities",

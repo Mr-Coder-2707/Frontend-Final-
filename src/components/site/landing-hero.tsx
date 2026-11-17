@@ -23,109 +23,106 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { navigate } from "@/lib/router";
 import { Reveal } from "./reveal";
+import { HeroBackdrop } from "./hero-backdrop";
 
 const CAPABILITY_ICONS = [Calculator, Sparkles, Landmark, FileText] as const;
 
 export function LandingHero() {
-  const { t, dir } = useI18n();
+  const { t } = useI18n();
   const [demoOpen, setDemoOpen] = useState(false);
 
   return (
     <section id="top" className="relative overflow-hidden">
-      {/* Scenic backdrop — Nile sunset behind a soft brand wash */}
-      <Image
-        src="/hero-nile.png"
-        alt={t("landing.hero.bgAlt")}
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-[center_35%]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background: `linear-gradient(to ${
-            dir === "rtl" ? "left" : "right"
-          }, color-mix(in srgb, var(--background) 88%, transparent) 0%, color-mix(in srgb, var(--background) 62%, transparent) 34%, transparent 72%)`,
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background"
-      />
+      {/* Organic cream washes — the brand wave motif */}
+      <HeroBackdrop />
 
       <div className="relative flex min-h-[92svh] flex-col">
-        <div className="shell relative flex flex-1 flex-col justify-center pb-24 pt-28 sm:pb-32">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-forest-900/95 px-4 py-1.5 text-sm font-medium text-cream shadow-sm">
-            <Leaf className="size-4" aria-hidden="true" />
-            {t("landing.hero.badge")}
-          </span>
-          <h1 className="display mt-6 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-[64px]">
-            {t("landing.hero.titleA")}{" "}
-            <span className="text-forest-700">{t("landing.hero.titleB")}</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-base text-foreground/75 sm:text-lg">
-            {t("landing.hero.subtitle")}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button
-              onClick={() => navigate("/register/type")}
-              className="h-12 rounded-full px-6"
-            >
-              {t("landing.hero.getStarted")}
-              <ArrowRight className="rtl-flip" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setDemoOpen(true)}
-              className="h-12 rounded-full bg-card px-6"
-            >
-              <CirclePlay className="size-5" aria-hidden="true" />
-              {t("landing.hero.watchDemo")}
-            </Button>
-          </div>
-          {/* Mascot sits inline on small screens */}
-          <Image
-            src="/mascot.png"
-            alt={t("landing.hero.mascotAlt")}
-            width={145}
-            height={112}
-            className="mx-auto mt-10 w-56 sm:hidden"
-          />
-          {/* Mascot — bottom-start anchored over the photo on larger screens */}
-          <Image
-            src="/mascot.png"
-            alt={t("landing.hero.mascotAlt")}
-            width={145}
-            height={112}
-            priority
-            className="absolute bottom-0 end-0 hidden w-[300px] drop-shadow-xl sm:block lg:w-[380px]"
-          />
-        </div>
+        <div className="shell flex flex-1 flex-col">
+          <div className="grid flex-1 items-center gap-10 pb-12 pt-28 sm:pb-16 lg:grid-cols-2 lg:gap-8">
+            {/* Copy */}
+            <div className="max-w-2xl">
+              <Reveal>
+                <span className="inline-flex items-center gap-2.5 rounded-full border border-border/80 bg-card py-1.5 pe-4 ps-1.5 text-sm font-medium shadow-sm">
+                  <span className="grid size-7 place-items-center rounded-full bg-accent text-forest-700">
+                    <Leaf className="size-4" aria-hidden="true" />
+                  </span>
+                  {t("landing.hero.badge")}
+                </span>
+              </Reveal>
+              <Reveal delay={70}>
+                <h1 className="display mt-6 text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl lg:text-[56px]">
+                  {t("landing.hero.titleA")}{" "}
+                  <span className="text-forest-700">{t("landing.hero.titleB")}</span>
+                </h1>
+              </Reveal>
+              <Reveal delay={140}>
+                <p className="mt-5 max-w-xl text-base text-foreground/75 sm:text-lg">
+                  {t("landing.hero.subtitle")}
+                </p>
+              </Reveal>
+              <Reveal delay={200}>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Button
+                    onClick={() => navigate("/register/type")}
+                    className="h-12 rounded-full px-6"
+                  >
+                    {t("landing.hero.getStarted")}
+                    <ArrowRight className="rtl-flip" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => setDemoOpen(true)}
+                    className="h-12 rounded-full bg-card px-6"
+                  >
+                    <CirclePlay className="size-5" aria-hidden="true" />
+                    {t("landing.hero.watchDemo")}
+                  </Button>
+                </div>
+              </Reveal>
+            </div>
 
-        {/* Key capabilities — raised over the photo's bottom edge */}
-        <div className="shell relative z-10 pb-10 sm:pb-14">
-          <div role="region" aria-label={t("landing.capabilities.title")} className="-mt-10">
-            <h2 className="sr-only">{t("landing.capabilities.title")}</h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {CAPABILITY_ICONS.map((Icon, index) => (
-                <Reveal key={index} delay={index * 60} className="h-full">
-                  <div className="flex h-full items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-forest-700">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold">
-                        {t(`landing.capabilities.items.${index}.title`)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {t(`landing.capabilities.items.${index}.desc`)}
-                      </p>
+            {/* Earth — sculpted globe pinned on Egypt, floating above a soft shadow */}
+            <Reveal delay={150} className="relative mx-auto w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[520px]">
+              <div className="relative aspect-square">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-[14%] bottom-[1%] h-[7%] rounded-[50%] bg-forest-950/15 blur-lg"
+                />
+                <Image
+                  src="/earth-hero.png"
+                  alt={t("landing.hero.earthAlt")}
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 80vw, (max-width: 1024px) 46vw, 520px"
+                  className="animate-[globe-idle_7s_ease-in-out_infinite] object-contain"
+                />
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Key capabilities */}
+          <div className="relative z-10 pb-10 sm:pb-14">
+            <div role="region" aria-label={t("landing.capabilities.title")}>
+              <h2 className="sr-only">{t("landing.capabilities.title")}</h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {CAPABILITY_ICONS.map((Icon, index) => (
+                  <Reveal key={index} delay={index * 60} className="h-full">
+                    <div className="flex h-full items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-forest-700">
+                        <Icon className="size-5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">
+                          {t(`landing.capabilities.items.${index}.title`)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {t(`landing.capabilities.items.${index}.desc`)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </Reveal>
-              ))}
+                  </Reveal>
+                ))}
+              </div>
             </div>
           </div>
         </div>
