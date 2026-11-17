@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Zap, Fuel, Truck } from "lucide-react";
 
 /* Shared micro-UI primitives — namethatui-style product demos */
 
@@ -217,9 +218,9 @@ export function ReportMock({ compact = false }: { compact?: boolean }) {
 /* 05 — Data collection */
 export function CollectMock() {
   const sources = [
-    { icon: "⚡", label: "Energy bills", meta: "12 months" },
-    { icon: "⛽", label: "Fuel purchases", meta: "Fleet + gensets" },
-    { icon: "🚚", label: "Freight records", meta: "Inbound / outbound" },
+    { icon: Zap, label: "Energy bills", meta: "12 months" },
+    { icon: Fuel, label: "Fuel purchases", meta: "Fleet + gensets" },
+    { icon: Truck, label: "Freight records", meta: "Inbound / outbound" },
   ];
   return (
     <MockWindow title="carbona / sources — guided setup">
@@ -230,10 +231,10 @@ export function CollectMock() {
             className="flex items-center gap-2.5 rounded-lg border border-sand-200/80 bg-sand-100/40 px-2.5 py-2"
           >
             <span
-              className="flex size-7 items-center justify-center rounded-md bg-white text-[13px] shadow-[0_1px_1px_rgba(22,36,27,0.06)]"
+              className="flex size-7 items-center justify-center rounded-md bg-white text-forest-800 shadow-[0_1px_1px_rgba(22,36,27,0.06)]"
               aria-hidden
             >
-              {s.icon}
+              <s.icon className="size-3.5" />
             </span>
             <span className="flex-1">
               <span className="block text-[12px] font-semibold text-foreground">{s.label}</span>

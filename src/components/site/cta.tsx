@@ -65,7 +65,7 @@ export function Cta() {
             />
             <div
               aria-hidden
-              className="pointer-events-none absolute -bottom-32 left-1/2 size-[520px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,148,80,0.28),transparent)]"
+              className="pointer-events-none absolute -bottom-32 left-1/2 size-[520px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,148,80,0.22),transparent)]"
             />
 
             <div className="relative mx-auto max-w-2xl">
@@ -74,7 +74,7 @@ export function Cta() {
               </span>
               <h2 className="display mt-5 text-3xl font-semibold leading-[1.12] text-cream sm:text-4xl lg:text-[2.75rem]">
                 Start turning data into{" "}
-                <span className="text-cream/70">climate impact.</span>
+                <span className="text-cream/85">climate impact.</span>
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-cream/75 sm:text-lg">
                 Request early access and bring accurate, AI-powered carbon

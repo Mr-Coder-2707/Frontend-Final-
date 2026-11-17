@@ -75,10 +75,10 @@ function DemoDialog() {
 export function Hero() {
   return (
     <div id="top" className="relative overflow-hidden bg-wave">
-      {/* soft tonal wash, top-right */}
+      {/* soft tonal wash, top-right — kept quiet */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-40 -top-40 size-[560px] rounded-full bg-[radial-gradient(closest-side,var(--cream-deep),transparent)] opacity-70"
+        className="pointer-events-none absolute -right-40 -top-40 size-[560px] rounded-full bg-[radial-gradient(closest-side,var(--cream-deep),transparent)] opacity-60"
       />
       <div className="shell relative flex min-h-[calc(100svh-72px)] flex-col justify-center pb-10 pt-32 sm:pt-36">
         <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
@@ -92,9 +92,9 @@ export function Hero() {
             </Item>
 
             <Item delay={0.08}>
-              <h1 className="display mt-6 text-[2.6rem] font-semibold leading-[1.06] text-foreground sm:text-6xl lg:text-[3.2rem] xl:text-[3.7rem]">
+              <h1 className="display mt-6 text-[2.5rem] font-semibold leading-[1.05] text-foreground sm:text-5xl lg:text-[3.4rem] xl:text-[3.9rem]">
                 Turn your company&apos;s data into{" "}
-                <span className="text-forest-800">real climate impact.</span>
+                <span className="marker-highlight text-forest-800">real climate impact.</span>
               </h1>
             </Item>
 
@@ -145,7 +145,7 @@ export function Hero() {
               return (
                 <li
                   key={chip.title}
-                  className="hairline-card flex items-center gap-3.5 px-4 py-3.5"
+                  className="hairline-card flex items-center gap-3.5 px-4 py-3.5 hover:border-border"
                 >
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-forest-800">
                     <Icon className="size-5" aria-hidden />

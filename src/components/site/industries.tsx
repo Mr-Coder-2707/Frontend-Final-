@@ -19,14 +19,14 @@ export function Industries() {
       <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {INDUSTRIES.map((ind, i) => (
           <Reveal key={ind.name} delay={0.04 * i}>
-            <article className="hairline-card group h-full p-5 sm:p-6">
-              <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="display mt-2 text-xl font-semibold text-foreground">
-                {ind.name}
-              </h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
+            <article className="hairline-card group h-full p-5 hover:border-border sm:p-6">
+              <div className="flex items-center gap-2.5">
+                <span className="num-badge">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="display text-xl font-semibold text-foreground">
+                  {ind.name}
+                </h3>
+              </div>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-muted-foreground">
                 {ind.desc}
               </p>
             </article>

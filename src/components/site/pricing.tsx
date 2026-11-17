@@ -39,7 +39,7 @@ export function Pricing() {
                   {plan.name}
                 </h3>
                 {plan.featured ? (
-                  <span className="rounded-full border border-cream/25 bg-cream/10 px-2.5 py-1 font-mono text-[9.5px] font-medium uppercase tracking-widest text-cream">
+                  <span className="rounded-full border border-gold/50 bg-gold/15 px-2.5 py-1 font-mono text-[9.5px] font-medium uppercase tracking-widest text-gold">
                     Recommended
                   </span>
                 ) : null}
@@ -73,7 +73,7 @@ export function Pricing() {
                 </span>
               </div>
 
-              <ul className="mt-6 flex flex-col gap-3">
+              <ul className="mt-6 flex flex-1 flex-col gap-3">
                 {plan.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5 text-[14.5px]">
                     <Check

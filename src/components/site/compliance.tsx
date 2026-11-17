@@ -21,7 +21,7 @@ export function Compliance() {
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/2 size-[640px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,148,80,0.18),transparent)]"
+        className="pointer-events-none absolute -top-40 left-1/2 size-[640px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,148,80,0.13),transparent)]"
       />
 
       <div className="relative grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -29,7 +29,7 @@ export function Compliance() {
           <span className="eyebrow text-cream/70">Egyptian regulations</span>
           <h2 className="display mt-4 text-3xl font-semibold leading-[1.12] text-cream sm:text-4xl lg:text-[2.75rem]">
             Reporting that holds up,{" "}
-            <span className="text-cream/60">at home.</span>
+            <span className="text-cream/65">at home.</span>
           </h2>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-cream/75 sm:text-lg">
             Carbona is built in Egypt, for Egyptian businesses — with local

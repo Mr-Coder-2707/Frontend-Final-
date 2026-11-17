@@ -2,6 +2,42 @@
 
 Reference inputs: hero screenshot (WhatsApp image), namethatui.com design reference.
 
+## 7. Refinement pass (namethatui.com fidelity, executed)
+
+A second audit of the built page (browser-verified at 320/390/768/820/1440px)
+identified and fixed the following. Brand identity untouched throughout.
+
+**Bugs fixed**
+- Hero h1 scale inversion: `sm:text-6xl` (60px) was larger than `lg:` (51px).
+  Now a monotonic scale — 40 → 48 → 54.4 → 62.4px.
+- Sector strip edge fades used `--background` against a `cream-deep/60`
+  surface; strip is now solid `cream-deep` with matched fades.
+- Dead `lg:col-span-6` class overridden by the wide/narrow split in Platform.
+- Pricing CTAs now bottom-aligned (features list is `flex-1`).
+
+**namethatui signatures adopted**
+- `.demo-mat` — warm Carbona take on the dotted blueprint demo surface;
+  every product mock (How-it-works, Platform cards) is staged on one.
+- `.num-badge` — mono tabular numbered badges (How-it-works steps, Industries).
+- `.marker-highlight` — gold highlighter stroke under the hero key phrase
+  (their amber marker, adapted to the Carbona gold accent).
+- Always-on hairline header — `bg-cream/80 + backdrop-blur + border-b/70`,
+  no scroll-state switching; scroll listener removed.
+- Mono count label: FAQ eyebrow reads `FAQ · 06`.
+- Gold "RECOMMENDED" tag on the featured pricing card (marker accent language).
+
+**Polish**
+- CollectMock emoji icons (⚡⛽🚚) replaced with Lucide Zap/Fuel/Truck.
+- Display tracking tightened to -0.02em (namethatui headword treatment).
+- CTA headline contrast raised (`cream/70` → `cream/85`); compliance muted
+  span to `/65`; radial glow blobs softened.
+- Card hover transitions standardized to 150ms color-only (reduced-motion safe).
+
+**Verified (agent-browser)**
+- Early-access form: success state + toast; Prisma insert committed (35ms).
+- Product dropdown, mobile sheet, demo dialog, anchor offsets (88px) all work.
+- No horizontal overflow at 320/390/768/1440; lint clean; no runtime errors.
+
 ## 0. State of the codebase
 
 The sandbox project contains only the default Z.ai scaffold: `src/app/page.tsx`

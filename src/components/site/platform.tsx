@@ -40,10 +40,7 @@ export function Platform() {
             <Reveal
               key={p.id}
               delay={0.04 * i}
-              className={cn(
-                "lg:col-span-6",
-                p.wide ? "lg:col-span-7" : "lg:col-span-5"
-              )}
+              className={cn(p.wide ? "lg:col-span-7" : "lg:col-span-5")}
             >
               <article className="hairline-card flex h-full flex-col gap-5 p-5 sm:p-6">
                 <div className="flex items-start gap-4">
@@ -63,7 +60,10 @@ export function Platform() {
                   {p.desc}
                 </p>
                 <div className="mt-auto pt-1">
-                  <Mock compact />
+                  {/* Demo mat stages each mock inside the card */}
+                  <div className="demo-mat rounded-lg border border-border/70 p-3 sm:p-4">
+                    <Mock compact />
+                  </div>
                 </div>
               </article>
             </Reveal>

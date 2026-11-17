@@ -14,7 +14,9 @@ export function Faq() {
       <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <Reveal>
           <div className="lg:sticky lg:top-28">
-            <span className="eyebrow">FAQ</span>
+            <span className="eyebrow">
+              FAQ · <span className="tabular-nums">{String(FAQ.length).padStart(2, "0")}</span>
+            </span>
             <h2 className="display mt-4 text-3xl font-semibold leading-[1.12] text-foreground sm:text-4xl lg:text-[2.75rem]">
               Questions,{" "}
               <span className="text-forest-800">answered.</span>
