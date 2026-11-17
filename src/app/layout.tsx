@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono, Cairo } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -22,15 +22,16 @@ const fraunces = Fraunces({
 const cairo = Cairo({
   variable: "--font-cairo",
   subsets: ["arabic", "latin"],
-  weight: ["600", "700"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Carbona — Turn your company's data into real climate impact",
+  title: "Carbon Footprint Management for Egyptian Industry | CARBONA",
   description:
     "Calculate, analyze, and reduce your carbon footprint with AI-powered insights, built for Egyptian businesses and a more sustainable future.",
   keywords: [
-    "Carbona",
+    "CARBONA",
+    "كربونة",
     "carbon accounting",
     "Egypt",
     "sustainability",
@@ -38,20 +39,26 @@ export const metadata: Metadata = {
     "Scope 1 2 3",
     "ESG reporting",
   ],
-  authors: [{ name: "Carbona" }],
+  authors: [{ name: "CARBONA" }],
   openGraph: {
-    title: "Carbona — Carbon accounting for Egyptian business",
+    title: "Carbon Footprint Management for Egyptian Industry | CARBONA",
     description:
-      "Calculate, analyze, and reduce your carbon footprint with AI-powered insights.",
-    siteName: "Carbona",
+      "Calculate, analyze, and reduce your carbon footprint with AI-powered insights, built for Egyptian businesses.",
+    siteName: "CARBONA",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Carbona — Carbon accounting for Egyptian business",
+    title: "Carbon Footprint Management for Egyptian Industry | CARBONA",
     description:
-      "Calculate, analyze, and reduce your carbon footprint with AI-powered insights.",
+      "Calculate, analyze, and reduce your carbon footprint with AI-powered insights, built for Egyptian businesses.",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0b4e24",
 };
 
 export default function RootLayout({
@@ -60,7 +67,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${cairo.variable} antialiased bg-background text-foreground`}
       >

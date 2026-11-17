@@ -270,3 +270,96 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+  Dark theme — deep forest night surfaces with warm text.
+  Same brand hue, shifted dark so charts and accents stay readable.
+*/
+.dark {
+  --cream: #0c1f13;
+  --cream-deep: #0a1a10;
+  --background: #0c1f13;
+  --foreground: #ecf3e4;
+
+  --card: #12291a;
+  --card-foreground: #ecf3e4;
+  --popover: #12291a;
+  --popover-foreground: #ecf3e4;
+
+  --primary: #2e9450;
+  --primary-foreground: #f7f3e3;
+
+  --secondary: #16301f;
+  --secondary-foreground: #cfe3c0;
+  --muted: #16301f;
+  --muted-foreground: #a7b8a4;
+  --accent: #1a3a26;
+  --accent-foreground: #dcefd0;
+
+  --sand-100: #12291a;
+  --sand-200: #1b3a26;
+  --sand-300: #2c5138;
+
+  --destructive: #e2705c;
+  --border: #1f4129;
+  --input: #1f4129;
+  --ring: #2e9450;
+
+  --chart-1: #2e9450;
+  --chart-2: #7fc592;
+  --chart-3: #e9a83f;
+  --chart-4: #a7b8a4;
+  --chart-5: #57835f;
+
+  --sidebar: #0a1a10;
+  --sidebar-foreground: #ecf3e4;
+  --sidebar-primary: #2e9450;
+  --sidebar-primary-foreground: #f7f3e3;
+  --sidebar-accent: #16301f;
+  --sidebar-accent-foreground: #dcefd0;
+  --sidebar-border: #1f4129;
+  --sidebar-ring: #2e9450;
+}
+
+/* RTL adjustments — logical properties cover most flows; this flips the
+   remaining directional utilities used by charts and decorative elements. */
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .font-display {
+  letter-spacing: 0;
+}
+
+/* Recharts text keeps LTR reading order inside RTL layouts */
+[dir="rtl"] .recharts-wrapper,
+[dir="rtl"] .recharts-cartesian-axis-tick text {
+  direction: ltr;
+}
+
+/* Arabic body type — Cairo renders slightly larger; balance the scale */
+html[lang="ar"] body {
+  font-family: var(--font-cairo), var(--font-geist-sans), sans-serif;
+}
+
+html[lang="ar"] .font-display,
+html[lang="ar"] .display {
+  font-family: var(--font-cairo), Georgia, serif;
+  letter-spacing: 0;
+}
+
+/* Print stylesheet — used by the report "Download PDF" action */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-report, .print-report * {
+    visibility: visible;
+  }
+  .print-report {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    width: 100%;
+  }
+}
