@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { Check, Palette } from "lucide-react";
 import { useSkinStore } from "@/store/skin";
 import { useSession } from "@/store/session";
@@ -21,27 +22,51 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
  */
 export function SkinPreview({ skin, className }: { skin: ThemeSkin; className?: string }) {
   const sw = SKIN_SWATCHES[skin];
+  /* Toon previews wear the skin's signature ink outlines + hard mini shadows. */
+  const toon = skin === "toon";
+  const toonCard: CSSProperties | undefined = toon
+    ? { border: `1.5px solid ${sw.ink}`, boxShadow: `1.5px 1.5px 0 0 ${sw.ink}` }
+    : undefined;
   return (
     <div
       aria-hidden="true"
-      className={cn("flex gap-1.5 overflow-hidden rounded-md border border-black/10 p-1.5", className)}
-      style={{ background: sw.pageCss }}
+      className={cn("flex gap-1.5 overflow-hidden rounded-md p-1.5", className)}
+      style={{
+        background: sw.pageCss,
+        ...(toon ? { border: `1.5px solid ${sw.ink}` } : { border: "1px solid rgba(0,0,0,0.1)" }),
+      }}
     >
       {/* sidebar strip */}
-      <div className="w-2 shrink-0 rounded-[3px]" style={{ background: sw.ink, opacity: 0.92 }} />
+      <div
+        className="w-2 shrink-0 rounded-[3px]"
+        style={{
+          background: sw.ink,
+          opacity: 0.92,
+          ...(toon ? { borderRadius: 3, boxShadow: `1px 1px 0 0 ${sw.ink}` } : null),
+        }}
+      />
       {/* content column */}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex gap-1.5">
-          <div className="flex h-6 flex-1 flex-col justify-center gap-[3px] rounded-[4px] p-1" style={{ background: sw.card }}>
+          <div
+            className="flex h-6 flex-1 flex-col justify-center gap-[3px] rounded-[4px] p-1"
+            style={{ background: sw.card, ...(toonCard ?? {}) }}
+          >
             <span className="block h-[3px] w-3/5 rounded-full" style={{ background: sw.accent }} />
             <span className="block h-[3px] w-2/5 rounded-full opacity-40" style={{ background: sw.ink }} />
           </div>
-          <div className="flex h-6 flex-1 flex-col justify-center gap-[3px] rounded-[4px] p-1" style={{ background: sw.card }}>
-            <span className="block h-[3px] w-1/2 rounded-full" style={{ background: sw.warm }} />
+          <div
+            className="flex h-6 flex-1 flex-col justify-center gap-[3px] rounded-[4px] p-1"
+            style={{ background: sw.warm, ...(toonCard ?? {}) }}
+          >
+            <span className="block h-[3px] w-1/2 rounded-full opacity-70" style={{ background: sw.ink }} />
             <span className="block h-[3px] w-3/5 rounded-full opacity-40" style={{ background: sw.ink }} />
           </div>
         </div>
-        <div className="flex flex-1 items-end gap-[3px] rounded-[4px] p-1.5" style={{ background: sw.card }}>
+        <div
+          className="flex flex-1 items-end gap-[3px] rounded-[4px] p-1.5"
+          style={{ background: sw.card, ...(toonCard ?? {}) }}
+        >
           <span className="block w-full rounded-t-[2px]" style={{ height: "38%", background: sw.accent }} />
           <span className="block w-full rounded-t-[2px]" style={{ height: "72%", background: sw.accent, opacity: 0.55 }} />
           <span className="block w-full rounded-t-[2px]" style={{ height: "55%", background: sw.warm }} />

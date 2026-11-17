@@ -1,0 +1,1001 @@
+     1→@import "tailwindcss";
+     2→@import "tw-animate-css";
+     3→
+     4→@custom-variant dark (&:is(.dark *));
+     5→
+     6→@theme inline {
+     7→  --color-background: var(--background);
+     8→  --color-foreground: var(--foreground);
+     9→  --font-sans: var(--font-geist-sans);
+    10→  --font-mono: var(--font-geist-mono);
+    11→  --font-display: var(--font-fraunces);
+    12→  --font-arabic: var(--font-cairo);
+    13→  --color-sidebar-ring: var(--sidebar-ring);
+    14→  --color-sidebar-border: var(--sidebar-border);
+    15→  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    16→  --color-sidebar-accent: var(--sidebar-accent);
+    17→  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    18→  --color-sidebar-primary: var(--sidebar-primary);
+    19→  --color-sidebar-foreground: var(--sidebar-foreground);
+    20→  --color-sidebar: var(--sidebar);
+    21→  --color-chart-5: var(--chart-5);
+    22→  --color-chart-4: var(--chart-4);
+    23→  --color-chart-3: var(--chart-3);
+    24→  --color-chart-2: var(--chart-2);
+    25→  --color-chart-1: var(--chart-1);
+    26→  --color-ring: var(--ring);
+    27→  --color-input: var(--input);
+    28→  --color-border: var(--border);
+    29→  --color-destructive: var(--destructive);
+    30→  --color-accent-foreground: var(--accent-foreground);
+    31→  --color-accent: var(--accent);
+    32→  --color-muted-foreground: var(--muted-foreground);
+    33→  --color-muted: var(--muted);
+    34→  --color-secondary-foreground: var(--secondary-foreground);
+    35→  --color-secondary: var(--secondary);
+    36→  --color-primary-foreground: var(--primary-foreground);
+    37→  --color-primary: var(--primary);
+    38→  --color-popover-foreground: var(--popover-foreground);
+    39→  --color-popover: var(--popover);
+    40→  --color-card-foreground: var(--card-foreground);
+    41→  --color-card: var(--card);
+    42→  /* Carbona brand scale */
+    43→  --color-forest-950: var(--forest-950);
+    44→  --color-forest-900: var(--forest-900);
+    45→  --color-forest-800: var(--forest-800);
+    46→  --color-forest-700: var(--forest-700);
+    47→  --color-forest-600: var(--forest-600);
+    48→  --color-forest-500: var(--forest-500);
+    49→  --color-sand-100: var(--sand-100);
+    50→  --color-sand-200: var(--sand-200);
+    51→  --color-sand-300: var(--sand-300);
+    52→  --color-cream: var(--cream);
+    53→  --color-cream-deep: var(--cream-deep);
+    54→  --color-gold: var(--gold);
+    55→  --radius-sm: calc(var(--radius) - 4px);
+    56→  --radius-md: calc(var(--radius) - 2px);
+    57→  --radius-lg: var(--radius);
+    58→  --radius-xl: calc(var(--radius) + 4px);
+    59→}
+    60→
+    61→/*
+    62→  CARBONA — design tokens
+    63→  Palette extracted from the established brand reference:
+    64→  warm paper cream, deep forest green, sage, green-tinted ink.
+    65→*/
+    66→:root {
+    67→  --radius: 0.625rem;
+    68→
+    69→  /* Core surfaces */
+    70→  --cream: #faf1de;
+    71→  --cream-deep: #f4e9d0;
+    72→  --background: #faf1de;
+    73→  --foreground: #16241b;
+    74→
+    75→  --card: #fffdf4;
+    76→  --card-foreground: #16241b;
+    77→  --popover: #fffdf4;
+    78→  --popover-foreground: #16241b;
+    79→
+    80→  /* Brand green */
+    81→  --forest-950: #062313;
+    82→  --forest-900: #093318;
+    83→  --forest-800: #0b4e24;
+    84→  --forest-700: #12612f;
+    85→  --forest-600: #1c7a3e;
+    86→  --forest-500: #2e9450;
+    87→  --primary: var(--forest-800);
+    88→  --primary-foreground: #f7f3e3;
+    89→
+    90→  /* Sage / sand supports */
+    91→  --secondary: #e9efda;
+    92→  --secondary-foreground: #0b4e24;
+    93→  --muted: #f1e7cf;
+    94→  --muted-foreground: #5c6b5e;
+    95→  --accent: #e4eed7;
+    96→  --accent-foreground: #0b4e24;
+    97→
+    98→  --sand-100: #f7efdb;
+    99→  --sand-200: #e9dfc4;
+   100→  --sand-300: #d8cba9;
+   101→  --gold: #e9a83f;
+   102→
+   103→  --destructive: #a03826;
+   104→  --border: #e6dcc3;
+   105→  --input: #e6dcc3;
+   106→  --ring: var(--forest-700);
+   107→
+   108→  /* Charts (emissions data) */
+   109→  --chart-1: #0b4e24;
+   110→  --chart-2: #2e9450;
+   111→  --chart-3: #e9a83f;
+   112→  --chart-4: #5c6b5e;
+   113→  --chart-5: #a3b18a;
+   114→
+   115→  --sidebar: #fffdf4;
+   116→  --sidebar-foreground: #16241b;
+   117→  --sidebar-primary: var(--forest-800);
+   118→  --sidebar-primary-foreground: #f7f3e3;
+   119→  --sidebar-accent: #e9efda;
+   120→  --sidebar-accent-foreground: #0b4e24;
+   121→  --sidebar-border: #e6dcc3;
+   122→  --sidebar-ring: var(--forest-700);
+   123→}
+   124→
+   125→@layer base {
+   126→  * {
+   127→    @apply border-border outline-ring/50;
+   128→  }
+   129→
+   130→  html {
+   131→    scroll-behavior: smooth;
+   132→  }
+   133→
+   134→  body {
+   135→    @apply bg-background text-foreground;
+   136→    font-feature-settings: "ss01" on, "cv05" on;
+   137→  }
+   138→
+   139→  /* Anchor targets clear the sticky header */
+   140→  section[id],
+   141→  div[id] {
+   142→    scroll-margin-top: 88px;
+   143→  }
+   144→
+   145→  ::selection {
+   146→    background: var(--forest-800);
+   147→    color: var(--cream);
+   148→  }
+   149→
+   150→  h1, h2, h3, h4 {
+   151→    text-wrap: balance;
+   152→  }
+   153→
+   154→  p {
+   155→    text-wrap: pretty;
+   156→  }
+   157→}
+   158→
+   159→@layer components {
+   160→  /* Page shell — consistent container used by every section */
+   161→  .shell {
+   162→    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+   163→  }
+   164→
+   165→  /* Editorial eyebrow — mono micro-label (namethatui-style) */
+   166→  .eyebrow {
+   167→    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground;
+   168→  }
+   169→
+   170→  /* Display serif for headlines — namethatui headword treatment */
+   171→  .display {
+   172→    font-family: var(--font-fraunces), Georgia, serif;
+   173→    font-optical-sizing: auto;
+   174→    letter-spacing: -0.02em;
+   175→  }
+   176→
+   177→  /* Hairline card — the one card treatment used everywhere */
+   178→  .hairline-card {
+   179→    @apply rounded-xl border border-border/80 bg-card;
+   180→  }
+   181→
+   182→  /* Demo mat — warm Carbona take on the namethatui dotted blueprint surface.
+   183→     Stages every product mock so demos read as deliberate exhibits. */
+   184→  .demo-mat {
+   185→    background-color: var(--sand-100);
+   186→    background-image: radial-gradient(
+   187→      circle,
+   188→      color-mix(in srgb, var(--sand-300) 55%, transparent) 1px,
+   189→      transparent 1px
+   190→    );
+   191→    background-size: 16px 16px;
+   192→  }
+   193→
+   194→  /* Gold marker highlight — the brand's second accent, used sparingly */
+   195→  .marker-highlight {
+   196→    background-image: linear-gradient(
+   197→      to top,
+   198→      color-mix(in srgb, var(--gold) 42%, transparent) 0,
+   199→      color-mix(in srgb, var(--gold) 42%, transparent) 0.34em,
+   200→      transparent 0.34em
+   201→    );
+   202→    background-repeat: no-repeat;
+   203→  }
+   204→
+   205→  /* Numbered badge — mono tabular index used across sections */
+   206→  .num-badge {
+   207→    @apply inline-flex size-[22px] shrink-0 items-center justify-center rounded-full bg-forest-800/10 font-mono text-[10.5px] font-medium tabular-nums text-forest-800;
+   208→  }
+   209→
+   210→  /* Slim scrollbar for internal scroll areas */
+   211→  .scroll-slim {
+   212→    scrollbar-width: thin;
+   213→    scrollbar-color: var(--sand-300) transparent;
+   214→  }
+   215→  .scroll-slim::-webkit-scrollbar {
+   216→    width: 6px;
+   217→    height: 6px;
+   218→  }
+   219→  .scroll-slim::-webkit-scrollbar-thumb {
+   220→    background: var(--sand-300);
+   221→    border-radius: 999px;
+   222→  }
+   223→  .scroll-slim::-webkit-scrollbar-track {
+   224→    background: transparent;
+   225→  }
+   226→}
+   227→
+   228→@layer utilities {
+   229→  /* Wave washes — the brand's organic background motif, kept subtle */
+   230→  .bg-wave {
+   231→    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='560' viewBox='0 0 1440 560' preserveAspectRatio='none'%3E%3Cpath d='M0 320C240 220 420 210 660 300C900 390 1140 400 1440 300V560H0Z' fill='%23f4e9d0'/%3E%3Cpath d='M0 420C260 340 480 330 720 400C960 470 1200 470 1440 400V560H0Z' fill='%23f7efdb'/%3E%3C/svg%3E");
+   232→    background-size: 100% 100%;
+   233→    background-repeat: no-repeat;
+   234→  }
+   235→
+   236→  .grid-hairlines {
+   237→    background-image:
+   238→      linear-gradient(to right, rgba(22, 36, 27, 0.045) 1px, transparent 1px),
+   239→      linear-gradient(to bottom, rgba(22, 36, 27, 0.045) 1px, transparent 1px);
+   240→    background-size: 44px 44px;
+   241→  }
+   242→}
+   243→
+   244→/* Hero globe idle — deliberate, slow, single-purpose motion */
+   245→@keyframes globe-idle {
+   246→  0%, 100% { transform: translateY(0); }
+   247→  50% { transform: translateY(-8px); }
+   248→}
+   249→
+   250→@keyframes marquee-x {
+   251→  from { transform: translateX(0); }
+   252→  to { transform: translateX(-50%); }
+   253→}
+   254→
+   255→/* Consistent, quiet interaction timing */
+   256→@media (prefers-reduced-motion: no-preference) {
+   257→  .hairline-card,
+   258→  .demo-mat {
+   259→    transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+   260→  }
+   261→}
+   262→
+   263→@media (prefers-reduced-motion: reduce) {
+   264→  html {
+   265→    scroll-behavior: auto;
+   266→  }
+   267→  *, *::before, *::after {
+   268→    animation-duration: 0.01ms !important;
+   269→    animation-iteration-count: 1 !important;
+   270→    transition-duration: 0.01ms !important;
+   271→  }
+   272→}
+   273→
+   274→/*
+   275→  Dark theme — deep forest night surfaces with warm text.
+   276→  Same brand hue, shifted dark so charts and accents stay readable.
+   277→*/
+   278→.dark {
+   279→  --cream: #0c1f13;
+   280→  --cream-deep: #0a1a10;
+   281→  --background: #0c1f13;
+   282→  --foreground: #ecf3e4;
+   283→
+   284→  --card: #12291a;
+   285→  --card-foreground: #ecf3e4;
+   286→  --popover: #12291a;
+   287→  --popover-foreground: #ecf3e4;
+   288→
+   289→  --primary: #2e9450;
+   290→  --primary-foreground: #f7f3e3;
+   291→
+   292→  --secondary: #16301f;
+   293→  --secondary-foreground: #cfe3c0;
+   294→  --muted: #16301f;
+   295→  --muted-foreground: #a7b8a4;
+   296→  --accent: #1a3a26;
+   297→  --accent-foreground: #dcefd0;
+   298→
+   299→  --sand-100: #12291a;
+   300→  --sand-200: #1b3a26;
+   301→  --sand-300: #2c5138;
+   302→
+   303→  --destructive: #e2705c;
+   304→  --border: #1f4129;
+   305→  --input: #1f4129;
+   306→  --ring: #2e9450;
+   307→
+   308→  --chart-1: #2e9450;
+   309→  --chart-2: #7fc592;
+   310→  --chart-3: #e9a83f;
+   311→  --chart-4: #a7b8a4;
+   312→  --chart-5: #57835f;
+   313→
+   314→  --sidebar: #0a1a10;
+   315→  --sidebar-foreground: #ecf3e4;
+   316→  --sidebar-primary: #2e9450;
+   317→  --sidebar-primary-foreground: #f7f3e3;
+   318→  --sidebar-accent: #16301f;
+   319→  --sidebar-accent-foreground: #dcefd0;
+   320→  --sidebar-border: #1f4129;
+   321→  --sidebar-ring: #2e9450;
+   322→}
+   323→
+   324→/*
+   325→  ==========================================================================
+   326→  CARBONA THEME SKINS
+   327→  Four complete visual personalities, each with light + dark variants:
+   328→
+   329→    carbona  (default) — warm cream & deep forest (tokens above)
+   330→    pastel             — lavender page, candy cards, navy ink outlines
+   331→    glass              — frosted panels floating over an aurora gradient
+   332→    clay               — rounded, tactile cards with soft violet shadows
+   333→
+   334→  A skin is applied by setting `data-skin` on <html> (see src/store/skin).
+   335→  Dark mode keeps working per skin: next-themes toggles `.dark` on <html>.
+   336→  ==========================================================================
+   337→*/
+   338→
+   339→/* --------------------------------------------------------------- pastel */
+   340→html[data-skin="pastel"] {
+   341→  --radius: 1rem;
+   342→
+   343→  --cream: #fffdf6;
+   344→  --cream-deep: #e9d8f6;
+   345→  --background: #f0e2fa;
+   346→  --foreground: #1c2158;
+   347→
+   348→  --card: #fffef9;
+   349→  --card-foreground: #1c2158;
+   350→  --popover: #fffef9;
+   351→  --popover-foreground: #1c2158;
+   352→
+   353→  --forest-950: #11142f;
+   354→  --forest-900: #1a2050;
+   355→  --forest-800: #242c72;
+   356→  --forest-700: #303a8c;
+   357→  --forest-600: #4854b8;
+   358→  --forest-500: #6d7ade;
+   359→
+   360→  --primary: #6a5cd6;
+   361→  --primary-foreground: #ffffff;
+   362→
+   363→  --secondary: #e3f3d9;
+   364→  --secondary-foreground: #2f6b33;
+   365→  --muted: #ececf8;
+   366→  --muted-foreground: #676d9c;
+   367→  --accent: #f0defc;
+   368→  --accent-foreground: #7a3fb0;
+   369→
+   370→  --sand-100: #f7f2e2;
+   371→  --sand-200: #e7e0f8;
+   372→  --sand-300: #ccc3ec;
+   373→  --gold: #f2c94c;
+   374→
+   375→  --destructive: #d95656;
+   376→  --border: #3b4180;
+   377→  --input: #b9b6ea;
+   378→  --ring: #6a5cd6;
+   379→
+   380→  --chart-1: #6a5cd6;
+   381→  --chart-2: #58b87c;
+   382→  --chart-3: #f2c94c;
+   383→  --chart-4: #ef9fbe;
+   384→  --chart-5: #303a8c;
+   385→
+   386→  --sidebar: #1a2050;
+   387→  --sidebar-foreground: #dfe2ff;
+   388→  --sidebar-primary: #8b7cf8;
+   389→  --sidebar-primary-foreground: #ffffff;
+   390→  --sidebar-accent: #262e66;
+   391→  --sidebar-accent-foreground: #dfe2ff;
+   392→  --sidebar-border: #2e3568;
+   393→  --sidebar-ring: #8b7cf8;
+   394→}
+   395→
+   396→html.dark[data-skin="pastel"] {
+   397→  --cream: #ece9ff;
+   398→  --cream-deep: #1d1a3c;
+   399→  --background: #16142e;
+   400→  --foreground: #e9e6ff;
+   401→
+   402→  --card: #1e1b3e;
+   403→  --card-foreground: #e9e6ff;
+   404→  --popover: #211d44;
+   405→  --popover-foreground: #e9e6ff;
+   406→
+   407→  --forest-950: #0c0a24;
+   408→  --forest-900: #151235;
+   409→  --forest-800: #4a3fb2;
+   410→  --forest-700: #b4a8f2;
+   411→  --forest-600: #9d8ef2;
+   412→  --forest-500: #8577e8;
+   413→
+   414→  --primary: #a093f0;
+   415→  --primary-foreground: #191636;
+   416→
+   417→  --secondary: #2a2750;
+   418→  --secondary-foreground: #c9e9bd;
+   419→  --muted: #242147;
+   420→  --muted-foreground: #9d9ac4;
+   421→  --accent: #332d5c;
+   422→  --accent-foreground: #d9c0f5;
+   423→
+   424→  --sand-100: #201d42;
+   425→  --sand-200: #2c2856;
+   426→  --sand-300: #443e7e;
+   427→  --gold: #f2c94c;
+   428→
+   429→  --destructive: #e57a7a;
+   430→  --border: #353163;
+   431→  --input: #3a3570;
+   432→  --ring: #a093f0;
+   433→
+   434→  --chart-1: #a093f0;
+   435→  --chart-2: #6cc98d;
+   436→  --chart-3: #f2c94c;
+   437→  --chart-4: #f0a6c4;
+   438→  --chart-5: #8577e8;
+   439→
+   440→  --sidebar: #12102a;
+   441→  --sidebar-foreground: #e9e6ff;
+   442→  --sidebar-primary: #a093f0;
+   443→  --sidebar-primary-foreground: #191636;
+   444→  --sidebar-accent: #262250;
+   445→  --sidebar-accent-foreground: #e9e6ff;
+   446→  --sidebar-border: #302c5c;
+   447→  --sidebar-ring: #a093f0;
+   448→}
+   449→
+   450→/* ---------------------------------------------------------------- glass */
+   451→html[data-skin="glass"] {
+   452→  --radius: 0.875rem;
+   453→
+   454→  /* Faint frost veil over the body gradient (see effect rules below) */
+   455→  --cream: #f4f2ff;
+   456→  --cream-deep: rgba(255, 255, 255, 0.16);
+   457→  --background: rgba(255, 255, 255, 0.04);
+   458→  --foreground: #ffffff;
+   459→
+   460→  --card: rgba(255, 255, 255, 0.14);
+   461→  --card-foreground: #ffffff;
+   462→  --popover: rgba(30, 26, 76, 0.92);
+   463→  --popover-foreground: #f0eeff;
+   464→
+   465→  --forest-950: #191247;
+   466→  --forest-900: #221a66;
+   467→  --forest-800: #4c3ed6;
+   468→  --forest-700: #d6cdff;
+   469→  --forest-600: #e0d8ff;
+   470→  --forest-500: #c4b8ff;
+   471→
+   472→  --primary: #ffffff;
+   473→  --primary-foreground: #4c3ed6;
+   474→
+   475→  --secondary: rgba(255, 255, 255, 0.14);
+   476→  --secondary-foreground: #ffffff;
+   477→  --muted: rgba(255, 255, 255, 0.10);
+   478→  --muted-foreground: rgba(238, 236, 255, 0.75);
+   479→  --accent: rgba(255, 255, 255, 0.18);
+   480→  --accent-foreground: #ffffff;
+   481→
+   482→  --sand-100: rgba(255, 255, 255, 0.08);
+   483→  --sand-200: rgba(255, 255, 255, 0.14);
+   484→  --sand-300: rgba(255, 255, 255, 0.28);
+   485→  --gold: #ffd47e;
+   486→
+   487→  --destructive: #ff8b8b;
+   488→  --border: rgba(255, 255, 255, 0.30);
+   489→  --input: rgba(255, 255, 255, 0.26);
+   490→  --ring: #e6ecff;
+   491→
+   492→  --chart-1: #f4f6ff;
+   493→  --chart-2: #b9c4ff;
+   494→  --chart-3: #8fe6ff;
+   495→  --chart-4: #f4b8f0;
+   496→  --chart-5: #ffd47e;
+   497→
+   498→  --sidebar: #1c1552;
+   499→  --sidebar-foreground: #e9e6ff;
+   500→  --sidebar-primary: #c4b8ff;
+   501→  --sidebar-primary-foreground: #1c1552;
+   502→  --sidebar-accent: #2a2166;
+   503→  --sidebar-accent-foreground: #e9e6ff;
+   504→  --sidebar-border: #302875;
+   505→  --sidebar-ring: #c4b8ff;
+   506→}
+   507→
+   508→html.dark[data-skin="glass"] {
+   509→  --cream: #f2f0ff;
+   510→  --cream-deep: rgba(255, 255, 255, 0.10);
+   511→  --background: rgba(255, 255, 255, 0.03);
+   512→  --foreground: #f4f2ff;
+   513→
+   514→  --card: rgba(255, 255, 255, 0.09);
+   515→  --card-foreground: #f4f2ff;
+   516→  --popover: rgba(16, 12, 52, 0.92);
+   517→  --popover-foreground: #ece9ff;
+   518→
+   519→  --forest-950: #120d38;
+   520→  --forest-900: #1a134f;
+   521→  --forest-800: #5a4ae0;
+   522→  --forest-700: #ddd5ff;
+   523→  --forest-600: #e6defa;
+   524→  --forest-500: #cfc4ff;
+   525→
+   526→  --primary: #f4f2ff;
+   527→  --primary-foreground: #3a2f9e;
+   528→
+   529→  --secondary: rgba(255, 255, 255, 0.11);
+   530→  --secondary-foreground: #f4f2ff;
+   531→  --muted: rgba(255, 255, 255, 0.08);
+   532→  --muted-foreground: rgba(230, 228, 255, 0.68);
+   533→  --accent: rgba(255, 255, 255, 0.15);
+   534→  --accent-foreground: #f4f2ff;
+   535→
+   536→  --sand-100: rgba(255, 255, 255, 0.07);
+   537→  --sand-200: rgba(255, 255, 255, 0.12);
+   538→  --sand-300: rgba(255, 255, 255, 0.24);
+   539→  --gold: #ffd47e;
+   540→
+   541→  --destructive: #ff9d9d;
+   542→  --border: rgba(255, 255, 255, 0.20);
+   543→  --input: rgba(255, 255, 255, 0.16);
+   544→  --ring: #dfe4ff;
+   545→
+   546→  --chart-1: #eef1ff;
+   547→  --chart-2: #aab8ff;
+   548→  --chart-3: #7cdcf8;
+   549→  --chart-4: #eeacf0;
+   550→  --chart-5: #ffc46b;
+   551→
+   552→  --sidebar: #140f40;
+   553→  --sidebar-foreground: #ece9ff;
+   554→  --sidebar-primary: #cfc4ff;
+   555→  --sidebar-primary-foreground: #140f40;
+   556→  --sidebar-accent: #221a5e;
+   557→  --sidebar-accent-foreground: #ece9ff;
+   558→  --sidebar-border: #2b2270;
+   559→  --sidebar-ring: #cfc4ff;
+   560→}
+   561→
+   562→/* ----------------------------------------------------------------- clay */
+   563→html[data-skin="clay"] {
+   564→  --radius: 1.125rem;
+   565→
+   566→  --cream: #fefefe;
+   567→  --cream-deep: #e3ddfa;
+   568→  --background: #edeafb;
+   569→  --foreground: #2b2850;
+   570→
+   571→  --card: #ffffff;
+   572→  --card-foreground: #2b2850;
+   573→  --popover: #ffffff;
+   574→  --popover-foreground: #2b2850;
+   575→
+   576→  --forest-950: #211a5c;
+   577→  --forest-900: #2b2378;
+   578→  --forest-800: #3b30a0;
+   579→  --forest-700: #5347c4;
+   580→  --forest-600: #7c6cf2;
+   581→  --forest-500: #9a8cf7;
+   582→
+   583→  --primary: #7c6cf2;
+   584→  --primary-foreground: #ffffff;
+   585→
+   586→  --secondary: #dcf2e6;
+   587→  --secondary-foreground: #2e7d54;
+   588→  --muted: #efeef9;
+   589→  --muted-foreground: #6f6c98;
+   590→  --accent: #e7e1fb;
+   591→  --accent-foreground: #4c40b4;
+   592→
+   593→  --sand-100: #f3f0fc;
+   594→  --sand-200: #e2ddf8;
+   595→  --sand-300: #c9c1ee;
+   596→  --gold: #f2a97e;
+   597→
+   598→  --destructive: #d95c5c;
+   599→  --border: #e0dbf8;
+   600→  --input: #dad4f4;
+   601→  --ring: #7c6cf2;
+   602→
+   603→  --chart-1: #7c6cf2;
+   604→  --chart-2: #58b98c;
+   605→  --chart-3: #f2a97e;
+   606→  --chart-4: #b3a6f6;
+   607→  --chart-5: #6fa2f0;
+   608→
+   609→  --sidebar: #f6f4fe;
+   610→  --sidebar-foreground: #2b2850;
+   611→  --sidebar-primary: #7c6cf2;
+   612→  --sidebar-primary-foreground: #ffffff;
+   613→  --sidebar-accent: #eceafb;
+   614→  --sidebar-accent-foreground: #4c40b4;
+   615→  --sidebar-border: #e0dbf8;
+   616→  --sidebar-ring: #7c6cf2;
+   617→}
+   618→
+   619→html.dark[data-skin="clay"] {
+   620→  --cream: #f2f1fc;
+   621→  --cream-deep: #262150;
+   622→  --background: #1d1939;
+   623→  --foreground: #eceafd;
+   624→
+   625→  --card: #282350;
+   626→  --card-foreground: #eceafd;
+   627→  --popover: #2c2754;
+   628→  --popover-foreground: #eceafd;
+   629→
+   630→  --forest-950: #131029;
+   631→  --forest-900: #1c183f;
+   632→  --forest-800: #5548c0;
+   633→  --forest-700: #b7aaf8;
+   634→  --forest-600: #a294f5;
+   635→  --forest-500: #8b7ceb;
+   636→
+   637→  --primary: #9a8cf7;
+   638→  --primary-foreground: #1d1939;
+   639→
+   640→  --secondary: #2b2648;
+   641→  --secondary-foreground: #bfe7cf;
+   642→  --muted: #242042;
+   643→  --muted-foreground: #9a96c2;
+   644→  --accent: #332d5e;
+   645→  --accent-foreground: #d4c9fa;
+   646→
+   647→  --sand-100: #241f45;
+   648→  --sand-200: #312b58;
+   649→  --sand-300: #4a4384;
+   650→  --gold: #f2a97e;
+   651→
+   652→  --destructive: #e88080;
+   653→  --border: #373169;
+   654→  --input: #3c3670;
+   655→  --ring: #9a8cf7;
+   656→
+   657→  --chart-1: #9a8cf7;
+   658→  --chart-2: #6cc99a;
+   659→  --chart-3: #f2a97e;
+   660→  --chart-4: #b3a6f6;
+   661→  --chart-5: #7aa5f8;
+   662→
+   663→  --sidebar: #1a1633;
+   664→  --sidebar-foreground: #eceafd;
+   665→  --sidebar-primary: #9a8cf7;
+   666→  --sidebar-primary-foreground: #1d1939;
+   667→  --sidebar-accent: #2a2450;
+   668→  --sidebar-accent-foreground: #d4c9fa;
+   669→  --sidebar-border: #353062;
+   670→  --sidebar-ring: #9a8cf7;
+   671→}
+   672→
+   673→/* ------------------------------------------------- skin effect rules */
+   674→
+   675→/* Pastel — chunky navy outlines on cards, like the reference dashboard */
+   676→html[data-skin="pastel"] .bg-card,
+   677→html[data-skin="pastel"] .hairline-card {
+   678→  border-width: 1.5px;
+   679→  box-shadow: 0 1px 0 rgba(28, 33, 88, 0.05);
+   680→}
+   681→
+   682→/* Glass — the aurora gradient lives on the body; surfaces become frosted */
+   683→html[data-skin="glass"] body {
+   684→  background-image: linear-gradient(135deg, #7a5ce8 0%, #6c8bf0 34%, #58b0e8 62%, #b266e0 100%);
+   685→  background-attachment: fixed;
+   686→}
+   687→html.dark[data-skin="glass"] body {
+   688→  background-image: linear-gradient(140deg, #2e2078 0%, #1d2f74 36%, #143a68 64%, #3a1d6c 100%);
+   689→}
+   690→html[data-skin="glass"] .bg-card,
+   691→html[data-skin="glass"] .bg-popover {
+   692→  backdrop-filter: blur(20px) saturate(160%);
+   693→  -webkit-backdrop-filter: blur(20px) saturate(160%);
+   694→}
+   695→html[data-skin="glass"] .bg-card {
+   696→  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 12px 34px -16px rgba(15, 10, 60, 0.50);
+   697→}
+   698→/* Overlays that ride on bg-background need real frost for readability */
+   699→html[data-skin="glass"] [data-slot="dialog-content"],
+   700→html[data-skin="glass"] [data-slot="alert-dialog-content"],
+   701→html[data-skin="glass"] [data-slot="sheet-content"],
+   702→html[data-skin="glass"] [data-slot="toast"] {
+   703→  background-color: rgba(30, 26, 76, 0.90);
+   704→  backdrop-filter: blur(24px) saturate(160%);
+   705→  -webkit-backdrop-filter: blur(24px) saturate(160%);
+   706→}
+   707→html.dark[data-skin="glass"] [data-slot="dialog-content"],
+   708→html.dark[data-skin="glass"] [data-slot="alert-dialog-content"],
+   709→html.dark[data-skin="glass"] [data-slot="sheet-content"],
+   710→html.dark[data-skin="glass"] [data-slot="toast"] {
+   711→  background-color: rgba(16, 12, 52, 0.92);
+   712→}
+   713→/* Active tab pill + selected calendar day stay legible on the gradient */
+   714→html[data-skin="glass"] [data-slot="tabs-trigger"][data-state="active"] {
+   715→  background-color: rgba(255, 255, 255, 0.20);
+   716→}
+   717→/* Splash adapts to the aurora language */
+   718→html[data-skin="glass"] .splash-surface,
+   719→html.dark[data-skin="glass"] .splash-surface {
+   720→  background-image: linear-gradient(135deg, #7a5ce8 0%, #6c8bf0 34%, #58b0e8 62%, #b266e0 100%);
+   721→}
+   722→html[data-skin="glass"] .splash-en {
+   723→  color: rgba(255, 255, 255, 0.95);
+   724→}
+   725→html[data-skin="glass"] .splash-pct {
+   726→  color: rgba(255, 255, 255, 0.85);
+   727→}
+   728→
+   729→/* Clay — soft claymorphic lift on every card */
+   730→html[data-skin="clay"] .bg-card {
+   731→  box-shadow:
+   732→    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+   733→    0 1px 2px rgba(43, 40, 80, 0.05),
+   734→    0 14px 30px -16px rgba(59, 48, 160, 0.30);
+   735→}
+   736→html.dark[data-skin="clay"] .bg-card {
+   737→  box-shadow:
+   738→    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+   739→    0 1px 2px rgba(0, 0, 0, 0.20),
+   740→    0 14px 30px -16px rgba(0, 0, 0, 0.45);
+   741→}
+   742→
+   743→/* RTL adjustments — logical properties cover most flows; this flips the
+   744→   remaining directional utilities used by charts and decorative elements. */
+   745→[dir="rtl"] .rtl-flip {
+   746→  transform: scaleX(-1);
+   747→}
+   748→
+   749→[dir="rtl"] .font-display {
+   750→  letter-spacing: 0;
+   751→}
+   752→
+   753→/* Recharts text keeps LTR reading order inside RTL layouts */
+   754→[dir="rtl"] .recharts-wrapper,
+   755→[dir="rtl"] .recharts-cartesian-axis-tick text {
+   756→  direction: ltr;
+   757→}
+   758→
+   759→/* Arabic body type — Cairo renders slightly larger; balance the scale */
+   760→html[lang="ar"] body {
+   761→  font-family: var(--font-cairo), var(--font-geist-sans), sans-serif;
+   762→}
+   763→
+   764→html[lang="ar"] .font-display,
+   765→html[lang="ar"] .display {
+   766→  font-family: var(--font-cairo), Georgia, serif;
+   767→  letter-spacing: 0;
+   768→}
+   769→
+   770→/* Print stylesheet — used by the report "Download PDF" action */
+   771→@media print {
+   772→  body * {
+   773→    visibility: hidden;
+   774→  }
+   775→  .print-report, .print-report * {
+   776→    visibility: visible;
+   777→  }
+   778→  .print-report {
+   779→    position: absolute;
+   780→    inset-inline-start: 0;
+   781→    top: 0;
+   782→    width: 100%;
+   783→  }
+   784→}
+   785→
+   786→/*
+   787→  CARBONA splash system — one visual language shared by the
+   788→  pre-hydration boot splash (layout.tsx) and the React SplashScreen
+   789→  (app-root.tsx), so the handoff from first paint to app mount is
+   790→  seamless. Token-driven: adapts to light/dark automatically.
+   791→*/
+   792→.splash-surface {
+   793→  position: fixed;
+   794→  inset: 0;
+   795→  z-index: 90;
+   796→  display: flex;
+   797→  flex-direction: column;
+   798→  align-items: center;
+   799→  justify-content: center;
+   800→  background: var(--background);
+   801→  color: var(--foreground);
+   802→}
+   803→
+   804→/* Hairline blueprint texture, faded toward the edges */
+   805→.splash-surface::before {
+   806→  content: "";
+   807→  position: absolute;
+   808→  inset: 0;
+   809→  pointer-events: none;
+   810→  background-image:
+   811→    linear-gradient(to right, color-mix(in srgb, var(--foreground) 4.5%, transparent) 1px, transparent 1px),
+   812→    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 4.5%, transparent) 1px, transparent 1px);
+   813→  background-size: 44px 44px;
+   814→  -webkit-mask-image: radial-gradient(ellipse 68% 58% at 50% 42%, black 30%, transparent 78%);
+   815→  mask-image: radial-gradient(ellipse 68% 58% at 50% 42%, black 30%, transparent 78%);
+   816→}
+   817→
+   818→/* Soft gold bloom behind the lockup */
+   819→.splash-surface::after {
+   820→  content: "";
+   821→  position: absolute;
+   822→  top: 10%;
+   823→  left: 50%;
+   824→  width: min(680px, 94vw);
+   825→  height: 440px;
+   826→  transform: translateX(-50%);
+   827→  pointer-events: none;
+   828→  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 12%, transparent), transparent 72%);
+   829→}
+   830→
+   831→.splash-inner {
+   832→  position: relative;
+   833→  display: flex;
+   834→  flex-direction: column;
+   835→  align-items: center;
+   836→  gap: 22px;
+   837→  padding-bottom: 2vh;
+   838→}
+   839→
+   840→.splash-mascot {
+   841→  height: 68px;
+   842→  width: auto;
+   843→}
+   844→
+   845→.splash-wordmark {
+   846→  display: flex;
+   847→  flex-direction: column;
+   848→  align-items: center;
+   849→  gap: 4px;
+   850→}
+   851→
+   852→.splash-ar {
+   853→  font-family: var(--font-cairo), sans-serif;
+   854→  font-weight: 700;
+   855→  font-size: 22px;
+   856→  line-height: 1;
+   857→  color: var(--gold);
+   858→}
+   859→
+   860→.splash-en {
+   861→  font-family: var(--font-geist-sans), sans-serif;
+   862→  font-weight: 700;
+   863→  font-size: 11px;
+   864→  letter-spacing: 0.22em;
+   865→  text-transform: uppercase;
+   866→  color: var(--forest-900);
+   867→}
+   868→.dark .splash-en {
+   869→  color: var(--foreground);
+   870→}
+   871→
+   872→/* Progress track + fill */
+   873→.splash-bar {
+   874→  position: relative;
+   875→  width: min(256px, 62vw);
+   876→  height: 5px;
+   877→  overflow: hidden;
+   878→  border-radius: 999px;
+   879→  background: color-mix(in srgb, var(--sand-300) 45%, transparent);
+   880→}
+   881→
+   882→.splash-fill {
+   883→  position: absolute;
+   884→  inset-block: 0;
+   885→  inset-inline-start: 0;
+   886→  border-radius: inherit;
+   887→  background: linear-gradient(90deg, var(--forest-800), var(--forest-500));
+   888→  transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+   889→}
+   890→
+   891→/* Sheen sweeping across the fill */
+   892→.splash-sheen {
+   893→  position: absolute;
+   894→  inset-block: 0;
+   895→  width: 42%;
+   896→  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cream) 55%, transparent), transparent);
+   897→  animation: splash-sheen 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+   898→}
+   899→
+   900→/* Indeterminate fill — used only by the pre-hydration boot splash */
+   901→.splash-fill--indeterminate {
+   902→  width: 46%;
+   903→  animation: splash-sweep 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+   904→}
+   905→
+   906→.splash-step {
+   907→  font-size: 13px;
+   908→  color: var(--muted-foreground);
+   909→}
+   910→
+   911→.splash-pct {
+   912→  font-family: var(--font-geist-mono), monospace;
+   913→  font-variant-numeric: tabular-nums;
+   914→  font-size: 11px;
+   915→  letter-spacing: 0.08em;
+   916→  color: color-mix(in srgb, var(--forest-800) 72%, transparent);
+   917→}
+   918→.dark .splash-pct {
+   919→  color: color-mix(in srgb, var(--foreground) 64%, transparent);
+   920→}
+   921→
+   922→.splash-footer {
+   923→  position: absolute;
+   924→  inset-inline: 0;
+   925→  bottom: max(26px, env(safe-area-inset-bottom));
+   926→  display: flex;
+   927→  justify-content: center;
+   928→  padding-inline: 24px;
+   929→  text-align: center;
+   930→  font-size: 11.5px;
+   931→  line-height: 1.5;
+   932→  color: color-mix(in srgb, var(--muted-foreground) 85%, transparent);
+   933→}
+   934→
+   935→/* Static boot splash footer lines — localized pre-paint via the
+   936→   html.preload-ar class (survives React hydration-tree regeneration). */
+   937→.splash-line--ar {
+   938→  display: none;
+   939→}
+   940→html.preload-ar .splash-line--en {
+   941→  display: none;
+   942→}
+   943→html.preload-ar .splash-line--ar {
+   944→  display: inline;
+   945→}
+   946→
+   947→/* Pre-hydration boot splash — entrance on first paint, plus a JS-free
+   948→   fallback dismissal so it can never trap the user if hydration fails. */
+   949→.boot-splash {
+   950→  z-index: 100;
+   951→  animation:
+   952→    splash-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both,
+   953→    boot-autodismiss 420ms ease 4.6s forwards;
+   954→}
+   955→
+   956→/* JS-driven exit (layout.tsx inline script) — state lives on <html> so
+   957→   React never diffs against a mutated splash node. */
+   958→html.boot-exit .boot-splash {
+   959→  opacity: 0;
+   960→  pointer-events: none;
+   961→  transition: opacity 420ms ease;
+   962→}
+   963→html.boot-gone .boot-splash {
+   964→  visibility: hidden;
+   965→}
+   966→
+   967→/* Keyframes for the splash system */
+   968→@keyframes splash-rise {
+   969→  from { opacity: 0; transform: translateY(14px); }
+   970→  to { opacity: 1; transform: translateY(0); }
+   971→}
+   972→
+   973→@keyframes splash-float {
+   974→  0%, 100% { transform: translateY(0); }
+   975→  50% { transform: translateY(-6px); }
+   976→}
+   977→
+   978→@keyframes splash-sheen {
+   979→  from { transform: translateX(-120%); }
+   980→  to { transform: translateX(320%); }
+   981→}
+   982→
+   983→@keyframes splash-sweep {
+   984→  from { inset-inline-start: -46%; }
+   985→  to { inset-inline-start: 100%; }
+   986→}
+   987→
+   988→@keyframes boot-autodismiss {
+   989→  to { opacity: 0; visibility: hidden; }
+   990→}
+   991→
+   992→/* Keep the mascot's idle bob working under reduced motion as a gentle
+   993→   fade instead of movement; everything else already degrades gracefully. */
+   994→@media (prefers-reduced-motion: reduce) {
+   995→  .boot-splash {
+   996→    animation: boot-autodismiss 200ms ease 1.8s forwards;
+   997→  }
+   998→}
+   999→
+  1000→/* touch: splash rebuild marker */
+  1001→

@@ -7,7 +7,7 @@
  * so light/dark mode (next-themes) and skin remain orthogonal dimensions.
  */
 
-export const THEME_SKINS = ["carbona", "pastel", "glass", "clay"] as const;
+export const THEME_SKINS = ["carbona", "pastel", "glass", "clay", "toon"] as const;
 
 export type ThemeSkin = (typeof THEME_SKINS)[number];
 
@@ -67,7 +67,15 @@ export const SKIN_SWATCHES: Record<ThemeSkin, SkinSwatch> = {
     warm: "#f2a97e",
     pageCss: "linear-gradient(135deg, #f1eefc 0%, #e3ddfa 100%)",
   },
+  toon: {
+    page: "#f6f1e3",
+    card: "#fffdf6",
+    ink: "#14171f",
+    accent: "#23c26b",
+    warm: "#f7d96c",
+    pageCss: "linear-gradient(135deg, #f7f2e4 0%, #efe8d2 100%)",
+  },
 };
 
 /** Ordered registry — drives both the header menu and the settings grid. */
-export const SKIN_ORDER: ThemeSkin[] = ["carbona", "pastel", "glass", "clay"];
+export const SKIN_ORDER: ThemeSkin[] = ["carbona", "pastel", "glass", "clay", "toon"];

@@ -918,6 +918,10 @@ export const en = {
           name: "Soft Clay",
           desc: "Rounded, tactile cards with gentle violet shadows on lavender paper.",
         },
+        toon: {
+          name: "Toon Pop",
+          desc: "Bold comic energy — ink outlines, hard shadows and punchy green on warm paper.",
+        },
       },
       light: "Light",
       dark: "Dark",

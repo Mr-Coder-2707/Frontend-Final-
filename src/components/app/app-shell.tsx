@@ -462,7 +462,7 @@ function MobileNavSheet({
       </SheetTrigger>
       <SheetContent
         side={dir === "rtl" ? "right" : "left"}
-        className="w-[280px] gap-0 border-white/10 bg-[linear-gradient(180deg,var(--forest-900),var(--forest-950))] p-0 [&>button]:end-4! [&>button]:start-auto!"
+        className="brand-rail w-[280px] gap-0 border-white/10 p-0 [&>button]:end-4! [&>button]:start-auto!"
       >
         <SheetTitle className="sr-only">{t("app.nav.dashboard")}</SheetTitle>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56" aria-hidden="true">
@@ -578,7 +578,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* ------------------------------------------------ desktop sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-40 hidden flex-col overflow-hidden bg-[linear-gradient(180deg,var(--forest-900),var(--forest-950))] transition-[width] duration-200 lg:flex",
+          "brand-rail fixed inset-y-0 start-0 z-40 hidden flex-col overflow-hidden transition-[width] duration-200 lg:flex",
           collapsed ? "w-[76px]" : "w-[260px]",
         )}
       >
