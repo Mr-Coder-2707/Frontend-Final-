@@ -26,17 +26,30 @@ const BOOT_SCRIPT = `(function () {
     }
   } catch (e) {}
 
+  /* Apply the persisted theme skin before first paint (no default-skin
+     flash). The zustand persist payload is {"state":{"skin":…},…}. */
+  try {
+    var rawSkin = localStorage.getItem("carbona-skin");
+    if (rawSkin) {
+      var skinState = JSON.parse(rawSkin);
+      var sk = skinState && skinState.state && skinState.state.skin;
+      if (sk && sk !== "carbona") {
+        document.documentElement.setAttribute("data-skin", String(sk));
+      }
+    }
+  } catch (e) {}
+
   if (window.__carbonaDismissBoot) return;
   var dismissed = false;
   function dismiss() {
     if (dismissed) return;
     dismissed = true;
-    var el = document.getElementById("boot-splash");
-    if (!el) return;
-    el.classList.add("boot-splash--exit");
+    /* Exit state lives on <html>, which React does not own — mutating the
+       splash node itself would trip React's hydration diff. */
+    var root = document.documentElement;
+    root.classList.add("boot-exit");
     window.setTimeout(function () {
-      var node = document.getElementById("boot-splash");
-      if (node) node.style.display = "none";
+      root.classList.add("boot-gone");
     }, 480);
   }
   window.__carbonaDismissBoot = dismiss;

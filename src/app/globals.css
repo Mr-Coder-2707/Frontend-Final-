@@ -321,6 +321,425 @@
   --sidebar-ring: #2e9450;
 }
 
+/*
+  ==========================================================================
+  CARBONA THEME SKINS
+  Four complete visual personalities, each with light + dark variants:
+
+    carbona  (default) — warm cream & deep forest (tokens above)
+    pastel             — lavender page, candy cards, navy ink outlines
+    glass              — frosted panels floating over an aurora gradient
+    clay               — rounded, tactile cards with soft violet shadows
+
+  A skin is applied by setting `data-skin` on <html> (see src/store/skin).
+  Dark mode keeps working per skin: next-themes toggles `.dark` on <html>.
+  ==========================================================================
+*/
+
+/* --------------------------------------------------------------- pastel */
+html[data-skin="pastel"] {
+  --radius: 1rem;
+
+  --cream: #fffdf6;
+  --cream-deep: #e9d8f6;
+  --background: #f0e2fa;
+  --foreground: #1c2158;
+
+  --card: #fffef9;
+  --card-foreground: #1c2158;
+  --popover: #fffef9;
+  --popover-foreground: #1c2158;
+
+  --forest-950: #11142f;
+  --forest-900: #1a2050;
+  --forest-800: #242c72;
+  --forest-700: #303a8c;
+  --forest-600: #4854b8;
+  --forest-500: #6d7ade;
+
+  --primary: #6a5cd6;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e3f3d9;
+  --secondary-foreground: #2f6b33;
+  --muted: #ececf8;
+  --muted-foreground: #676d9c;
+  --accent: #f0defc;
+  --accent-foreground: #7a3fb0;
+
+  --sand-100: #f7f2e2;
+  --sand-200: #e7e0f8;
+  --sand-300: #ccc3ec;
+  --gold: #f2c94c;
+
+  --destructive: #d95656;
+  --border: #3b4180;
+  --input: #b9b6ea;
+  --ring: #6a5cd6;
+
+  --chart-1: #6a5cd6;
+  --chart-2: #58b87c;
+  --chart-3: #f2c94c;
+  --chart-4: #ef9fbe;
+  --chart-5: #303a8c;
+
+  --sidebar: #1a2050;
+  --sidebar-foreground: #dfe2ff;
+  --sidebar-primary: #8b7cf8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #262e66;
+  --sidebar-accent-foreground: #dfe2ff;
+  --sidebar-border: #2e3568;
+  --sidebar-ring: #8b7cf8;
+}
+
+html.dark[data-skin="pastel"] {
+  --cream: #ece9ff;
+  --cream-deep: #1d1a3c;
+  --background: #16142e;
+  --foreground: #e9e6ff;
+
+  --card: #1e1b3e;
+  --card-foreground: #e9e6ff;
+  --popover: #211d44;
+  --popover-foreground: #e9e6ff;
+
+  --forest-950: #0c0a24;
+  --forest-900: #151235;
+  --forest-800: #4a3fb2;
+  --forest-700: #b4a8f2;
+  --forest-600: #9d8ef2;
+  --forest-500: #8577e8;
+
+  --primary: #a093f0;
+  --primary-foreground: #191636;
+
+  --secondary: #2a2750;
+  --secondary-foreground: #c9e9bd;
+  --muted: #242147;
+  --muted-foreground: #9d9ac4;
+  --accent: #332d5c;
+  --accent-foreground: #d9c0f5;
+
+  --sand-100: #201d42;
+  --sand-200: #2c2856;
+  --sand-300: #443e7e;
+  --gold: #f2c94c;
+
+  --destructive: #e57a7a;
+  --border: #353163;
+  --input: #3a3570;
+  --ring: #a093f0;
+
+  --chart-1: #a093f0;
+  --chart-2: #6cc98d;
+  --chart-3: #f2c94c;
+  --chart-4: #f0a6c4;
+  --chart-5: #8577e8;
+
+  --sidebar: #12102a;
+  --sidebar-foreground: #e9e6ff;
+  --sidebar-primary: #a093f0;
+  --sidebar-primary-foreground: #191636;
+  --sidebar-accent: #262250;
+  --sidebar-accent-foreground: #e9e6ff;
+  --sidebar-border: #302c5c;
+  --sidebar-ring: #a093f0;
+}
+
+/* ---------------------------------------------------------------- glass */
+html[data-skin="glass"] {
+  --radius: 0.875rem;
+
+  /* Faint frost veil over the body gradient (see effect rules below) */
+  --cream: #f4f2ff;
+  --cream-deep: rgba(255, 255, 255, 0.16);
+  --background: rgba(255, 255, 255, 0.04);
+  --foreground: #ffffff;
+
+  --card: rgba(255, 255, 255, 0.14);
+  --card-foreground: #ffffff;
+  --popover: rgba(30, 26, 76, 0.92);
+  --popover-foreground: #f0eeff;
+
+  --forest-950: #191247;
+  --forest-900: #221a66;
+  --forest-800: #4c3ed6;
+  --forest-700: #d6cdff;
+  --forest-600: #e0d8ff;
+  --forest-500: #c4b8ff;
+
+  --primary: #ffffff;
+  --primary-foreground: #4c3ed6;
+
+  --secondary: rgba(255, 255, 255, 0.14);
+  --secondary-foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.10);
+  --muted-foreground: rgba(238, 236, 255, 0.75);
+  --accent: rgba(255, 255, 255, 0.18);
+  --accent-foreground: #ffffff;
+
+  --sand-100: rgba(255, 255, 255, 0.08);
+  --sand-200: rgba(255, 255, 255, 0.14);
+  --sand-300: rgba(255, 255, 255, 0.28);
+  --gold: #ffd47e;
+
+  --destructive: #ff8b8b;
+  --border: rgba(255, 255, 255, 0.30);
+  --input: rgba(255, 255, 255, 0.26);
+  --ring: #e6ecff;
+
+  --chart-1: #f4f6ff;
+  --chart-2: #b9c4ff;
+  --chart-3: #8fe6ff;
+  --chart-4: #f4b8f0;
+  --chart-5: #ffd47e;
+
+  --sidebar: #1c1552;
+  --sidebar-foreground: #e9e6ff;
+  --sidebar-primary: #c4b8ff;
+  --sidebar-primary-foreground: #1c1552;
+  --sidebar-accent: #2a2166;
+  --sidebar-accent-foreground: #e9e6ff;
+  --sidebar-border: #302875;
+  --sidebar-ring: #c4b8ff;
+}
+
+html.dark[data-skin="glass"] {
+  --cream: #f2f0ff;
+  --cream-deep: rgba(255, 255, 255, 0.10);
+  --background: rgba(255, 255, 255, 0.03);
+  --foreground: #f4f2ff;
+
+  --card: rgba(255, 255, 255, 0.09);
+  --card-foreground: #f4f2ff;
+  --popover: rgba(16, 12, 52, 0.92);
+  --popover-foreground: #ece9ff;
+
+  --forest-950: #120d38;
+  --forest-900: #1a134f;
+  --forest-800: #5a4ae0;
+  --forest-700: #ddd5ff;
+  --forest-600: #e6defa;
+  --forest-500: #cfc4ff;
+
+  --primary: #f4f2ff;
+  --primary-foreground: #3a2f9e;
+
+  --secondary: rgba(255, 255, 255, 0.11);
+  --secondary-foreground: #f4f2ff;
+  --muted: rgba(255, 255, 255, 0.08);
+  --muted-foreground: rgba(230, 228, 255, 0.68);
+  --accent: rgba(255, 255, 255, 0.15);
+  --accent-foreground: #f4f2ff;
+
+  --sand-100: rgba(255, 255, 255, 0.07);
+  --sand-200: rgba(255, 255, 255, 0.12);
+  --sand-300: rgba(255, 255, 255, 0.24);
+  --gold: #ffd47e;
+
+  --destructive: #ff9d9d;
+  --border: rgba(255, 255, 255, 0.20);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #dfe4ff;
+
+  --chart-1: #eef1ff;
+  --chart-2: #aab8ff;
+  --chart-3: #7cdcf8;
+  --chart-4: #eeacf0;
+  --chart-5: #ffc46b;
+
+  --sidebar: #140f40;
+  --sidebar-foreground: #ece9ff;
+  --sidebar-primary: #cfc4ff;
+  --sidebar-primary-foreground: #140f40;
+  --sidebar-accent: #221a5e;
+  --sidebar-accent-foreground: #ece9ff;
+  --sidebar-border: #2b2270;
+  --sidebar-ring: #cfc4ff;
+}
+
+/* ----------------------------------------------------------------- clay */
+html[data-skin="clay"] {
+  --radius: 1.125rem;
+
+  --cream: #fefefe;
+  --cream-deep: #e3ddfa;
+  --background: #edeafb;
+  --foreground: #2b2850;
+
+  --card: #ffffff;
+  --card-foreground: #2b2850;
+  --popover: #ffffff;
+  --popover-foreground: #2b2850;
+
+  --forest-950: #211a5c;
+  --forest-900: #2b2378;
+  --forest-800: #3b30a0;
+  --forest-700: #5347c4;
+  --forest-600: #7c6cf2;
+  --forest-500: #9a8cf7;
+
+  --primary: #7c6cf2;
+  --primary-foreground: #ffffff;
+
+  --secondary: #dcf2e6;
+  --secondary-foreground: #2e7d54;
+  --muted: #efeef9;
+  --muted-foreground: #6f6c98;
+  --accent: #e7e1fb;
+  --accent-foreground: #4c40b4;
+
+  --sand-100: #f3f0fc;
+  --sand-200: #e2ddf8;
+  --sand-300: #c9c1ee;
+  --gold: #f2a97e;
+
+  --destructive: #d95c5c;
+  --border: #e0dbf8;
+  --input: #dad4f4;
+  --ring: #7c6cf2;
+
+  --chart-1: #7c6cf2;
+  --chart-2: #58b98c;
+  --chart-3: #f2a97e;
+  --chart-4: #b3a6f6;
+  --chart-5: #6fa2f0;
+
+  --sidebar: #f6f4fe;
+  --sidebar-foreground: #2b2850;
+  --sidebar-primary: #7c6cf2;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eceafb;
+  --sidebar-accent-foreground: #4c40b4;
+  --sidebar-border: #e0dbf8;
+  --sidebar-ring: #7c6cf2;
+}
+
+html.dark[data-skin="clay"] {
+  --cream: #f2f1fc;
+  --cream-deep: #262150;
+  --background: #1d1939;
+  --foreground: #eceafd;
+
+  --card: #282350;
+  --card-foreground: #eceafd;
+  --popover: #2c2754;
+  --popover-foreground: #eceafd;
+
+  --forest-950: #131029;
+  --forest-900: #1c183f;
+  --forest-800: #5548c0;
+  --forest-700: #b7aaf8;
+  --forest-600: #a294f5;
+  --forest-500: #8b7ceb;
+
+  --primary: #9a8cf7;
+  --primary-foreground: #1d1939;
+
+  --secondary: #2b2648;
+  --secondary-foreground: #bfe7cf;
+  --muted: #242042;
+  --muted-foreground: #9a96c2;
+  --accent: #332d5e;
+  --accent-foreground: #d4c9fa;
+
+  --sand-100: #241f45;
+  --sand-200: #312b58;
+  --sand-300: #4a4384;
+  --gold: #f2a97e;
+
+  --destructive: #e88080;
+  --border: #373169;
+  --input: #3c3670;
+  --ring: #9a8cf7;
+
+  --chart-1: #9a8cf7;
+  --chart-2: #6cc99a;
+  --chart-3: #f2a97e;
+  --chart-4: #b3a6f6;
+  --chart-5: #7aa5f8;
+
+  --sidebar: #1a1633;
+  --sidebar-foreground: #eceafd;
+  --sidebar-primary: #9a8cf7;
+  --sidebar-primary-foreground: #1d1939;
+  --sidebar-accent: #2a2450;
+  --sidebar-accent-foreground: #d4c9fa;
+  --sidebar-border: #353062;
+  --sidebar-ring: #9a8cf7;
+}
+
+/* ------------------------------------------------- skin effect rules */
+
+/* Pastel — chunky navy outlines on cards, like the reference dashboard */
+html[data-skin="pastel"] .bg-card,
+html[data-skin="pastel"] .hairline-card {
+  border-width: 1.5px;
+  box-shadow: 0 1px 0 rgba(28, 33, 88, 0.05);
+}
+
+/* Glass — the aurora gradient lives on the body; surfaces become frosted */
+html[data-skin="glass"] body {
+  background-image: linear-gradient(135deg, #7a5ce8 0%, #6c8bf0 34%, #58b0e8 62%, #b266e0 100%);
+  background-attachment: fixed;
+}
+html.dark[data-skin="glass"] body {
+  background-image: linear-gradient(140deg, #2e2078 0%, #1d2f74 36%, #143a68 64%, #3a1d6c 100%);
+}
+html[data-skin="glass"] .bg-card,
+html[data-skin="glass"] .bg-popover {
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+html[data-skin="glass"] .bg-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 12px 34px -16px rgba(15, 10, 60, 0.50);
+}
+/* Overlays that ride on bg-background need real frost for readability */
+html[data-skin="glass"] [data-slot="dialog-content"],
+html[data-skin="glass"] [data-slot="alert-dialog-content"],
+html[data-skin="glass"] [data-slot="sheet-content"],
+html[data-skin="glass"] [data-slot="toast"] {
+  background-color: rgba(30, 26, 76, 0.90);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+html.dark[data-skin="glass"] [data-slot="dialog-content"],
+html.dark[data-skin="glass"] [data-slot="alert-dialog-content"],
+html.dark[data-skin="glass"] [data-slot="sheet-content"],
+html.dark[data-skin="glass"] [data-slot="toast"] {
+  background-color: rgba(16, 12, 52, 0.92);
+}
+/* Active tab pill + selected calendar day stay legible on the gradient */
+html[data-skin="glass"] [data-slot="tabs-trigger"][data-state="active"] {
+  background-color: rgba(255, 255, 255, 0.20);
+}
+/* Splash adapts to the aurora language */
+html[data-skin="glass"] .splash-surface,
+html.dark[data-skin="glass"] .splash-surface {
+  background-image: linear-gradient(135deg, #7a5ce8 0%, #6c8bf0 34%, #58b0e8 62%, #b266e0 100%);
+}
+html[data-skin="glass"] .splash-en {
+  color: rgba(255, 255, 255, 0.95);
+}
+html[data-skin="glass"] .splash-pct {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Clay — soft claymorphic lift on every card */
+html[data-skin="clay"] .bg-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(43, 40, 80, 0.05),
+    0 14px 30px -16px rgba(59, 48, 160, 0.30);
+}
+html.dark[data-skin="clay"] .bg-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.20),
+    0 14px 30px -16px rgba(0, 0, 0, 0.45);
+}
+
 /* RTL adjustments — logical properties cover most flows; this flips the
    remaining directional utilities used by charts and decorative elements. */
 [dir="rtl"] .rtl-flip {
@@ -534,11 +953,15 @@ html.preload-ar .splash-line--ar {
     boot-autodismiss 420ms ease 4.6s forwards;
 }
 
-/* JS-driven exit (layout.tsx inline script) */
-.boot-splash--exit {
+/* JS-driven exit (layout.tsx inline script) — state lives on <html> so
+   React never diffs against a mutated splash node. */
+html.boot-exit .boot-splash {
   opacity: 0;
   pointer-events: none;
   transition: opacity 420ms ease;
+}
+html.boot-gone .boot-splash {
+  visibility: hidden;
 }
 
 /* Keyframes for the splash system */

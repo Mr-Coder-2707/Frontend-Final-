@@ -1,9 +1,31 @@
 "use client";
 
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { useState } from "react";
 import { I18nProvider } from "@/lib/i18n";
+import { rehydrateSkinStore, useSkinStore } from "@/store/skin";
+
+/**
+ * Applies the active theme skin to <html> and hydrates the persisted
+ * choice after mount. The pre-paint boot script has already set
+ * `data-skin` from localStorage, so rehydration only takes over the
+ * React side — no flash of the default skin ever occurs.
+ */
+function SkinApplier() {
+  const skin = useSkinStore((s) => s.skin);
+
+  useEffect(() => {
+    void rehydrateSkinStore();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.skin = skin;
+  }, [skin]);
+
+  return null;
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -22,6 +44,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
+        <SkinApplier />
         <I18nProvider>{children}</I18nProvider>
       </ThemeProvider>
     </QueryClientProvider>

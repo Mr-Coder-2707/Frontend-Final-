@@ -51,6 +51,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { IconCircle } from "@/components/shared/primitives";
 import { Logo, LogoMark } from "@/components/shared/logo";
+import { SkinMenu } from "@/components/shared/skin-switcher";
 
 // ---------------------------------------------------------------------------
 
@@ -670,6 +671,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Languages className="size-[18px]" aria-hidden="true" />
               <span className="text-xs font-semibold">{lang === "en" ? "AR" : "EN"}</span>
             </Button>
+
+            <SkinMenu />
 
             <Button
               variant="ghost"

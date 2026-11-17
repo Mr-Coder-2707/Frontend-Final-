@@ -31,6 +31,7 @@ import { settingsApi } from "@/lib/api/settings";
 import { useI18n, useI18nStore, type DateFormat, type Lang } from "@/lib/i18n";
 import { navigate } from "@/lib/router";
 import { useSession } from "@/store/session";
+import { SkinGrid } from "@/components/shared/skin-switcher";
 import { cn } from "@/lib/utils";
 
 const DATE_FORMATS: DateFormat[] = ["MMM DD, YYYY", "DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"];
@@ -209,9 +210,23 @@ export function SettingsPage() {
               <p className="mt-1 text-sm text-muted-foreground">{t("settings.preferences.subtitle")}</p>
 
               <div className="mt-5 space-y-6">
-                {/* Appearance */}
+                {/* Appearance — theme skin */}
                 <div>
-                  <p className="text-sm font-medium">{t("settings.preferences.appearance")}</p>
+                  <p className="text-sm font-medium">{t("settings.preferences.themeStyle")}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{t("settings.preferences.themeStyleDesc")}</p>
+                  <div className="mt-3">
+                    <SkinGrid
+                      onSelect={(skin) => {
+                        prefsMut.mutate({ skin });
+                        toast({ title: t("settings.preferences.saved") });
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Appearance — light / dark mode */}
+                <div>
+                  <p className="text-sm font-medium">{t("settings.preferences.mode")}</p>
                   <div className="mt-2 inline-flex rounded-lg border border-border p-0.5">
                     {THEME_OPTIONS.map((o) => (
                       <button

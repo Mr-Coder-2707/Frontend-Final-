@@ -358,6 +358,7 @@ export const en = {
       searchPages: "Go to",
       askAi: "Ask AI Assistant",
       switchLanguage: "Switch language",
+      themeMenu: "Theme style",
       switchToDark: "Switch to dark theme",
       switchToLight: "Switch to light theme",
       notifications: "Notifications",
@@ -897,6 +898,27 @@ export const en = {
       title: "Preferences",
       subtitle: "Customize your experience.",
       appearance: "Appearance",
+      themeStyle: "Theme style",
+      themeStyleDesc: "Each theme restyles the entire workspace — pick the personality that fits you.",
+      mode: "Light / dark mode",
+      skins: {
+        carbona: {
+          name: "Signature",
+          desc: "The classic CARBONA look — warm cream paper and deep forest green.",
+        },
+        pastel: {
+          name: "Playful Pastel",
+          desc: "Soft lavender surfaces with candy-colored cards and navy ink outlines.",
+        },
+        glass: {
+          name: "Aurora Glass",
+          desc: "Frosted translucent panels floating over a vivid aurora gradient.",
+        },
+        clay: {
+          name: "Soft Clay",
+          desc: "Rounded, tactile cards with gentle violet shadows on lavender paper.",
+        },
+      },
       light: "Light",
       dark: "Dark",
       system: "System",

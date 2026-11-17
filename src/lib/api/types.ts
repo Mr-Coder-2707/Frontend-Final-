@@ -1,5 +1,7 @@
 /** Typed API models — shared between the API layer and UI components. */
 
+import type { ThemeSkin } from "@/lib/skins";
+
 export type Role = "COMPANY_ADMIN" | "MANAGER" | "ANALYST" | "VIEWER";
 export type UserStatus = "ACTIVE" | "PENDING" | "INACTIVE";
 
@@ -29,6 +31,7 @@ export type UserPreferences = {
   theme?: "light" | "dark" | "system";
   dateFormat?: string;
   language?: "en" | "ar";
+  skin?: ThemeSkin;
   notifyProduction?: boolean;
   notifyReport?: boolean;
   notifyInsights?: boolean;
