@@ -57,6 +57,15 @@ export const en = {
     },
   },
 
+  // ------------------------------------------------------------- splash
+  splash: {
+    tagline: "Carbon footprint management and environmental intelligence for Egyptian industry.",
+    step1: "Preparing your workspace",
+    step2: "Verifying your session",
+    step3: "Almost there",
+    srLabel: "Loading CARBONA",
+  },
+
   // ------------------------------------------------------------- landing
   landing: {
     nav: {

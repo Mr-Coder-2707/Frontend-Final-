@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono, Cairo } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { BootSplash } from "@/components/shared/boot-splash";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -71,6 +72,8 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${cairo.variable} antialiased bg-background text-foreground`}
       >
+        {/* Branded splash painted with the initial HTML; React takes over seamlessly. */}
+        <BootSplash />
         {children}
         <Toaster />
       </body>

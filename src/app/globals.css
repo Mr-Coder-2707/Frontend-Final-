@@ -363,3 +363,215 @@ html[lang="ar"] .display {
     width: 100%;
   }
 }
+
+/*
+  CARBONA splash system — one visual language shared by the
+  pre-hydration boot splash (layout.tsx) and the React SplashScreen
+  (app-root.tsx), so the handoff from first paint to app mount is
+  seamless. Token-driven: adapts to light/dark automatically.
+*/
+.splash-surface {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Hairline blueprint texture, faded toward the edges */
+.splash-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--foreground) 4.5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 4.5%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 68% 58% at 50% 42%, black 30%, transparent 78%);
+  mask-image: radial-gradient(ellipse 68% 58% at 50% 42%, black 30%, transparent 78%);
+}
+
+/* Soft gold bloom behind the lockup */
+.splash-surface::after {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: min(680px, 94vw);
+  height: 440px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 12%, transparent), transparent 72%);
+}
+
+.splash-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding-bottom: 2vh;
+}
+
+.splash-mascot {
+  height: 68px;
+  width: auto;
+}
+
+.splash-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.splash-ar {
+  font-family: var(--font-cairo), sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.splash-en {
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--forest-900);
+}
+.dark .splash-en {
+  color: var(--foreground);
+}
+
+/* Progress track + fill */
+.splash-bar {
+  position: relative;
+  width: min(256px, 62vw);
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sand-300) 45%, transparent);
+}
+
+.splash-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--forest-800), var(--forest-500));
+  transition: width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Sheen sweeping across the fill */
+.splash-sheen {
+  position: absolute;
+  inset-block: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cream) 55%, transparent), transparent);
+  animation: splash-sheen 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Indeterminate fill — used only by the pre-hydration boot splash */
+.splash-fill--indeterminate {
+  width: 46%;
+  animation: splash-sweep 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.splash-step {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.splash-pct {
+  font-family: var(--font-geist-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--forest-800) 72%, transparent);
+}
+.dark .splash-pct {
+  color: color-mix(in srgb, var(--foreground) 64%, transparent);
+}
+
+.splash-footer {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  padding-inline: 24px;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--muted-foreground) 85%, transparent);
+}
+
+/* Static boot splash footer lines — localized pre-paint via the
+   html.preload-ar class (survives React hydration-tree regeneration). */
+.splash-line--ar {
+  display: none;
+}
+html.preload-ar .splash-line--en {
+  display: none;
+}
+html.preload-ar .splash-line--ar {
+  display: inline;
+}
+
+/* Pre-hydration boot splash — entrance on first paint, plus a JS-free
+   fallback dismissal so it can never trap the user if hydration fails. */
+.boot-splash {
+  z-index: 100;
+  animation:
+    splash-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    boot-autodismiss 420ms ease 4.6s forwards;
+}
+
+/* JS-driven exit (layout.tsx inline script) */
+.boot-splash--exit {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+
+/* Keyframes for the splash system */
+@keyframes splash-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splash-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes splash-sheen {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(320%); }
+}
+
+@keyframes splash-sweep {
+  from { inset-inline-start: -46%; }
+  to { inset-inline-start: 100%; }
+}
+
+@keyframes boot-autodismiss {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* Keep the mascot's idle bob working under reduced motion as a gentle
+   fade instead of movement; everything else already degrades gracefully. */
+@media (prefers-reduced-motion: reduce) {
+  .boot-splash {
+    animation: boot-autodismiss 200ms ease 1.8s forwards;
+  }
+}
+
+/* touch: splash rebuild marker */

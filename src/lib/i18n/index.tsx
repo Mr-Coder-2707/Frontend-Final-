@@ -24,7 +24,13 @@ export const useI18nStore = create<I18nState>()(
       setLang: (lang) => set({ lang }),
       setDateFormat: (dateFormat) => set({ dateFormat }),
     }),
-    { name: "carbona-i18n" },
+    {
+      name: "carbona-i18n",
+      // Deferred rehydration (see I18nProvider): the first client render must
+      // match the server-rendered output, otherwise Arabic users hit a
+      // hydration mismatch and React regenerates the whole tree.
+      skipHydration: true,
+    },
   ),
 );
 
@@ -72,8 +78,16 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const dir: "ltr" | "rtl" = lang === "ar" ? "rtl" : "ltr";
 
   useEffect(() => {
+    // Apply the persisted language after mount (skipHydration above) so the
+    // hydration pass renders exactly what the server rendered.
+    void useI18nStore.persist.rehydrate();
+  }, []);
+
+  useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
+    // Keep the pre-paint splash localization class in sync with the live language.
+    document.documentElement.classList.toggle("preload-ar", lang === "ar");
   }, [lang, dir]);
 
   const api = useMemo<I18nApi>(() => {
