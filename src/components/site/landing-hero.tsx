@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import dynamic from "next/dynamic";
 import {
   ArrowRight,
   Calculator,
@@ -26,6 +26,9 @@ import { Reveal } from "./reveal";
 import { HeroBackdrop } from "./hero-backdrop";
 
 const CAPABILITY_ICONS = [Calculator, Sparkles, Landmark, FileText] as const;
+
+// WebGL globe lives in its own client chunk (three.js is heavy).
+const EarthGlobe = dynamic(() => import("./earth-globe"), { ssr: false });
 
 export function LandingHero() {
   const { t } = useI18n();
@@ -81,21 +84,18 @@ export function LandingHero() {
               </Reveal>
             </div>
 
-            {/* Earth — sculpted globe pinned on Egypt, floating above a soft shadow */}
+            {/* Earth — interactive 3D globe pinned on Egypt, floating above a soft shadow */}
             <Reveal delay={150} className="relative mx-auto w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[520px]">
-              <div className="relative aspect-square">
+              <div
+                role="img"
+                aria-label={`${t("landing.hero.earthAlt")}. ${t("landing.hero.earthHint")}`}
+                className="relative aspect-square animate-[globe-idle_7s_ease-in-out_infinite]"
+              >
                 <div
                   aria-hidden="true"
                   className="absolute inset-x-[14%] bottom-[1%] h-[7%] rounded-[50%] bg-forest-950/15 blur-lg"
                 />
-                <Image
-                  src="/earth-hero.png"
-                  alt={t("landing.hero.earthAlt")}
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 80vw, (max-width: 1024px) 46vw, 520px"
-                  className="animate-[globe-idle_7s_ease-in-out_infinite] object-contain"
-                />
+                <EarthGlobe className="absolute inset-0" />
               </div>
             </Reveal>
           </div>

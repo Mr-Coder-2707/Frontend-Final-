@@ -89,6 +89,7 @@ export const en = {
       watchDemo: "Watch Demo",
       earthAlt:
         "Sculpted 3D earth with a location pin marking Egypt, Africa and Europe facing forward",
+      earthHint: "Interactive 3D globe — drag to spin it",
     },
     capabilities: {
       title: "Key capabilities",
