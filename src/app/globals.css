@@ -1,0 +1,236 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+  --font-arabic: var(--font-cairo);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Carbona brand scale */
+  --color-forest-950: var(--forest-950);
+  --color-forest-900: var(--forest-900);
+  --color-forest-800: var(--forest-800);
+  --color-forest-700: var(--forest-700);
+  --color-forest-600: var(--forest-600);
+  --color-forest-500: var(--forest-500);
+  --color-sand-100: var(--sand-100);
+  --color-sand-200: var(--sand-200);
+  --color-sand-300: var(--sand-300);
+  --color-cream: var(--cream);
+  --color-cream-deep: var(--cream-deep);
+  --color-gold: var(--gold);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/*
+  CARBONA — design tokens
+  Palette extracted from the established brand reference:
+  warm paper cream, deep forest green, sage, green-tinted ink.
+*/
+:root {
+  --radius: 0.625rem;
+
+  /* Core surfaces */
+  --cream: #faf1de;
+  --cream-deep: #f4e9d0;
+  --background: #faf1de;
+  --foreground: #16241b;
+
+  --card: #fffdf4;
+  --card-foreground: #16241b;
+  --popover: #fffdf4;
+  --popover-foreground: #16241b;
+
+  /* Brand green */
+  --forest-950: #062313;
+  --forest-900: #093318;
+  --forest-800: #0b4e24;
+  --forest-700: #12612f;
+  --forest-600: #1c7a3e;
+  --forest-500: #2e9450;
+  --primary: var(--forest-800);
+  --primary-foreground: #f7f3e3;
+
+  /* Sage / sand supports */
+  --secondary: #e9efda;
+  --secondary-foreground: #0b4e24;
+  --muted: #f1e7cf;
+  --muted-foreground: #5c6b5e;
+  --accent: #e4eed7;
+  --accent-foreground: #0b4e24;
+
+  --sand-100: #f7efdb;
+  --sand-200: #e9dfc4;
+  --sand-300: #d8cba9;
+  --gold: #e9a83f;
+
+  --destructive: #a03826;
+  --border: #e6dcc3;
+  --input: #e6dcc3;
+  --ring: var(--forest-700);
+
+  /* Charts (emissions data) */
+  --chart-1: #0b4e24;
+  --chart-2: #2e9450;
+  --chart-3: #e9a83f;
+  --chart-4: #5c6b5e;
+  --chart-5: #a3b18a;
+
+  --sidebar: #fffdf4;
+  --sidebar-foreground: #16241b;
+  --sidebar-primary: var(--forest-800);
+  --sidebar-primary-foreground: #f7f3e3;
+  --sidebar-accent: #e9efda;
+  --sidebar-accent-foreground: #0b4e24;
+  --sidebar-border: #e6dcc3;
+  --sidebar-ring: var(--forest-700);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01" on, "cv05" on;
+  }
+
+  /* Anchor targets clear the sticky header */
+  section[id],
+  div[id] {
+    scroll-margin-top: 88px;
+  }
+
+  ::selection {
+    background: var(--forest-800);
+    color: var(--cream);
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Page shell — consistent container used by every section */
+  .shell {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  /* Editorial eyebrow — mono micro-label (namethatui-style) */
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground;
+  }
+
+  /* Display serif for headlines */
+  .display {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+
+  /* Hairline card — the one card treatment used everywhere */
+  .hairline-card {
+    @apply rounded-xl border border-border/80 bg-card;
+  }
+
+  /* Slim scrollbar for internal scroll areas */
+  .scroll-slim {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sand-300) transparent;
+  }
+  .scroll-slim::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scroll-slim::-webkit-scrollbar-thumb {
+    background: var(--sand-300);
+    border-radius: 999px;
+  }
+  .scroll-slim::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  /* Wave washes — the brand's organic background motif, kept subtle */
+  .bg-wave {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='560' viewBox='0 0 1440 560' preserveAspectRatio='none'%3E%3Cpath d='M0 320C240 220 420 210 660 300C900 390 1140 400 1440 300V560H0Z' fill='%23f4e9d0'/%3E%3Cpath d='M0 420C260 340 480 330 720 400C960 470 1200 470 1440 400V560H0Z' fill='%23f7efdb'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  .grid-hairlines {
+    background-image:
+      linear-gradient(to right, rgba(22, 36, 27, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 36, 27, 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+}
+
+/* Hero globe idle — deliberate, slow, single-purpose motion */
+@keyframes globe-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
