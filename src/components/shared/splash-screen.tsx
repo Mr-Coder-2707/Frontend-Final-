@@ -23,6 +23,7 @@ const CAP = 90; // hold near-completion until the exit begins
 const EXIT_RELEASE_MS = 480; // matches the exit transition duration
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+const EASE_IN = [0.4, 0, 1, 1] as const;
 
 const container = {
   hidden: { opacity: 0 },
@@ -33,7 +34,7 @@ const container = {
   exit: {
     opacity: 0,
     scale: 1.03,
-    transition: { duration: 0.42, ease: [0.4, 0, 1, 1] },
+    transition: { duration: 0.42, ease: EASE_IN },
   },
 };
 

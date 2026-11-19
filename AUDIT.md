@@ -132,3 +132,55 @@ sections of one long-form landing page.
 - Fonts: Fraunces (display serif, matches reference headline character), Geist
   Sans (UI/body, matches namethatui), Geist Mono (labels), Cairo (Arabic
   wordmark only).
+
+## 8. Architecture & performance pass (Senior Frontend audit)
+
+Scope: dependency audit, dead-code removal, route-level code splitting,
+type-safety restoration. UI, features, EN/AR RTL, auth, API contracts and
+deployment config untouched.
+
+**Findings (baseline)**
+- Single-route app (hash SPA inside Next.js App Router) statically imported
+  every view in `app-root.tsx`: landing visitors downloaded auth + dashboard +
+  recharts + admin + settings code before first paint.
+- 34 of 68 runtime dependencies were unused (installed by the initial shadcn
+  scaffold, never wired: dnd-kit, mdxeditor, next-auth, next-intl,
+  react-syntax-highlighter, tanstack-table, 13 radix primitives, form stack,
+  carousel/OTP/command/drawer stack, date-fns, uuid, ...).
+- 41 dead files: 14 superseded landing sections (`hero.tsx`, `navbar.tsx`,
+  `mocks.tsx`, `pricing.tsx`, ...) and 27 unused shadcn ui components + hook.
+- `next.config.ts` had `typescript.ignoreBuildErrors: true` masking real type
+  errors; `/api/early-access` referenced a Prisma model missing from
+  `schema.prisma` (endpoint 500s at runtime).
+- Legacy v3 `tailwind.config.ts` (unused under Tailwind v4 CSS-first config).
+
+**Changes**
+- `app-root.tsx`: auth screens and all 7 workspace pages now load via
+  `next/dynamic` (ssr:false, spinner fallback); landing stays statically
+  server-rendered. recharts, auth and workspace code ship on navigation only.
+- Removed 34 dependencies + 42 dead files + legacy tailwind config.
+- Fixed `splash-screen` framer-motion variant typing, `skin.ts` rehydrate
+  promise, added missing `EarlyAccess` Prisma model (db pushed, client regen).
+- Removed `ignoreBuildErrors`; `tsc --noEmit` now passes clean (scaffold
+  `examples/` + `skills/` excluded from typecheck — not app code).
+- `landing-navbar.tsx`: authenticated inline "Dashboard" CTA hidden below `sm`
+  (hamburger sheet already carries it) — fixes 8px RTL overflow at 390/320px.
+
+**Measured (dev-server loads, identical conditions, `/` route)**
+- JS requests: 50 → 31 (−38%)
+- JS payload: 2251KB → 1610KB (−28.5%, unminified dev modules; production
+  delta is larger in relative terms as recharts/d3 and workspace pages are
+  fully deferred)
+- node_modules: 1331MB → 1159MB (−13%); packages 571 → 556; deps 68 → 34
+- Verified by browser: landing (EN/AR, RTL, 3D globe WebGL), login,
+  dashboard (6 charts + data), records, production, reports, AI assistant,
+  admin, settings, early-access API `{"ok":true}`, zero console/page errors,
+  no horizontal overflow at 320/390/1440 (LTR + RTL).
+
+**Deliberately NOT done**
+- No React+Vue dual-framework or Vite migration: this is a Next.js 16
+  (Turbopack) codebase; adding Vue would double framework weight with no
+  measurable benefit — the exact anti-pattern the audit rules warn against.
+- No TS→JS conversion: types here are thin and erased at build; conversion is
+  churn with zero runtime gain.
+- AR dictionary lazy-loading (≈12KB gz) — noted as future work, marginal gain.

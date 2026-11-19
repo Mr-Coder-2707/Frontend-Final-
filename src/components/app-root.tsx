@@ -2,20 +2,70 @@
 
 import { useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
+import dynamic from "next/dynamic";
 import { useRoute, navigate } from "@/lib/router";
 import { useSession } from "@/store/session";
 import { LandingPage } from "@/components/site/landing";
-import { AuthPages } from "@/components/auth/auth-pages";
-import { AppShell } from "@/components/app/app-shell";
-import { DashboardPage } from "@/components/app/dashboard-page";
-import { RecordsPage } from "@/components/app/records-page";
-import { ProductionPage } from "@/components/app/production-page";
-import { ReportsPage } from "@/components/app/reports-page";
-import { AiAssistantPage } from "@/components/app/ai-assistant-page";
-import { AdminPage } from "@/components/app/admin-page";
-import { SettingsPage } from "@/components/app/settings-page";
 import { NotFound } from "@/components/shared/not-found";
 import { SplashScreen } from "@/components/shared/splash-screen";
+
+/**
+ * Route-level code splitting.
+ *
+ * The landing page is statically imported: it is the default route, so its
+ * markup is server-rendered and paints immediately. Everything behind an
+ * interaction (auth screens) or a session (the workspace) is loaded on
+ * demand via next/dynamic, so visitors never download dashboard, charts
+ * (recharts), records or AI-assistant code they have not opened.
+ */
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-svh w-full items-center justify-center bg-background" role="status" aria-live="polite">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-forest-700 border-t-transparent" aria-hidden="true" />
+      <span className="sr-only">Loading…</span>
+    </div>
+  );
+}
+
+const AuthPages = dynamic(
+  () => import("@/components/auth/auth-pages").then((m) => ({ default: m.AuthPages })),
+  { ssr: false },
+);
+
+const AppShell = dynamic(
+  () => import("@/components/app/app-shell").then((m) => ({ default: m.AppShell })),
+  { ssr: false },
+);
+
+const DashboardPage = dynamic(
+  () => import("@/components/app/dashboard-page").then((m) => ({ default: m.DashboardPage })),
+  { ssr: false, loading: () => <RouteFallback /> },
+);
+const RecordsPage = dynamic(
+  () => import("@/components/app/records-page").then((m) => ({ default: m.RecordsPage })),
+  { ssr: false, loading: () => <RouteFallback /> },
+);
+const ProductionPage = dynamic(
+  () => import("@/components/app/production-page").then((m) => ({ default: m.ProductionPage })),
+  { ssr: false, loading: () => <RouteFallback /> },
+);
+const ReportsPage = dynamic(
+  () => import("@/components/app/reports-page").then((m) => ({ default: m.ReportsPage })),
+  { ssr: false, loading: () => <RouteFallback /> },
+);
+const AiAssistantPage = dynamic(
+  () => import("@/components/app/ai-assistant-page").then((m) => ({ default: m.AiAssistantPage })),
+  { ssr: false, loading: () => <RouteFallback /> },
+);
+const AdminPage = dynamic(
+  () => import("@/components/app/admin-page").then((m) => ({ default: m.AdminPage })),
+  { ssr: false, loading: () => <RouteFallback /> },
+);
+const SettingsPage = dynamic(
+  () => import("@/components/app/settings-page").then((m) => ({ default: m.SettingsPage })),
+  { ssr: false, loading: () => <RouteFallback /> },
+);
 
 const AUTH_ROUTES = ["/login", "/register/type", "/register/company", "/register/employee", "/forgot-password"];
 

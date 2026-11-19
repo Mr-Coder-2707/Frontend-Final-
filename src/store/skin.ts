@@ -47,5 +47,5 @@ export const useSkinStore = create<SkinState>()(
 
 /** Hydrate the persisted skin (call once after mount, like the i18n store). */
 export function rehydrateSkinStore(): Promise<void> {
-  return useSkinStore.persist.rehydrate();
+  return Promise.resolve(useSkinStore.persist.rehydrate());
 }

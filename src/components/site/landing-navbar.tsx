@@ -59,7 +59,7 @@ export function LandingNavbar() {
         </div>
 
         {/* Language + auth cluster */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -91,7 +91,13 @@ export function LandingNavbar() {
           </DropdownMenu>
 
           {status === "authenticated" ? (
-            <Button onClick={() => navigate("/dashboard")} className="rounded-full">
+            /* Inline dashboard CTA lives on ≥sm screens only; below sm the
+               hamburger sheet carries it (keeps the 320–599px header row
+               from overflowing). */
+            <Button
+              onClick={() => navigate("/dashboard")}
+              className="hidden rounded-full sm:inline-flex"
+            >
               {t("landing.nav.dashboard")}
               <ArrowRight className="rtl-flip" aria-hidden="true" />
             </Button>
