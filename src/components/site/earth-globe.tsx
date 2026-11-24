@@ -25,8 +25,8 @@ import { cn } from "@/lib/utils";
  *
  * The painted brand earth is projected onto a real WebGL sphere; a 3D
  * location pin anchors the painted Egypt position and a soft pulse ring
- * marks it. The globe sways gently around the front hemisphere (keeping
- * the brand geography face-on), can be grabbed and spun with inertia,
+ * marks it. The globe spins continuously through full 360° revolutions,
+ * can be grabbed and spun with inertia (resuming the spin on release),
  * and falls back to the static render when WebGL is unavailable.
  */
 
@@ -35,9 +35,9 @@ const PIN_LAT = 36.95;
 const PIN_LON = 38.41;
 // View-center meridian of the texture (Africa front and center).
 const CENTER_LON = 20;
-// Sway amplitude / period (rad, s) — keeps Egypt facing the viewer.
-const SWAY_AMPLITUDE = 0.34;
-const SWAY_PERIOD = 26;
+// Continuous revolution: one full 360° turn every SPIN_PERIOD seconds.
+const SPIN_PERIOD = 45;
+const SPIN_SPEED = (Math.PI * 2) / SPIN_PERIOD;
 const DRAG_SCALE = 0.0062;
 
 /** three.js sphere position for a geographic coordinate (image-top = north). */
@@ -150,13 +150,12 @@ function GlobeMesh({
 
   const yawBase = useMemo(
     // Camera sits at +z; a longitude L sits at azimuth -L, so facing L needs
-    // yaw = -(90° + L). Center the texture's Africa meridian, then offset the
-    // sway so the pinned Egypt reads upper-right of center like the reference.
+    // yaw = -(90° + L). Start the revolution with the texture's Africa
+    // meridian front and center, pinning Egypt in the hero framing.
     () => -(Math.PI / 2 + THREE.MathUtils.degToRad(CENTER_LON)),
     [],
   );
   const yaw = useRef(yawBase);
-  const swayClock = useRef(0);
   const inertia = useRef(0);
   const drag = useRef({ active: false, lastX: 0 });
 
@@ -205,20 +204,14 @@ function GlobeMesh({
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const g = group.current;
-    if (!g || drag.current.active) return;
+    if (!g || drag.current.active || reducedMotion) return;
 
-    swayClock.current += dt;
-    const swayTarget =
-      yawBase +
-      (reducedMotion
-        ? 0
-        : SWAY_AMPLITUDE *
-          Math.sin((2 * Math.PI * swayClock.current) / SWAY_PERIOD));
-
-    // inertia glide, then ease back onto the sway path
-    yaw.current += inertia.current * dt;
+    // continuous 360° spin — drag inertia glides on top of the base rate,
+    // so a fling simply speeds/slowers the revolution before settling back
+    yaw.current += (SPIN_SPEED + inertia.current) * dt;
     inertia.current *= Math.exp(-dt * 2.4);
-    yaw.current += (swayTarget - yaw.current) * Math.min(1, dt * 1.6);
+    // wrap the angle so long sessions never lose float precision
+    yaw.current %= Math.PI * 2;
     g.rotation.y = yaw.current;
   });
 
