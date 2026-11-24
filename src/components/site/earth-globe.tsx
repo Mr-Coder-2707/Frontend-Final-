@@ -433,9 +433,11 @@ function GlobeSceneInner({
         touchAction: "pan-y",
       }}
     >
-      <ambientLight intensity={1.0} />
-      <directionalLight position={[-2.5, 3, 4]} intensity={0.28} />
-      <directionalLight position={[2.5, 1, -1.5]} intensity={0.12} />
+      {/* Soft studio lighting — warm key top-left like the painted reference.
+          three.js r155+ Lambert divides by π, so intensities are ~π-scaled. */}
+      <ambientLight intensity={2.55} />
+      <directionalLight position={[-2.4, 2.8, 3.4]} intensity={1.05} color="#fff3e2" />
+      <directionalLight position={[2.6, -1.2, 2.2]} intensity={0.5} color="#ffe6c4" />
       <Suspense fallback={null}>
         <GlobeMesh
           reducedMotion={reducedMotion}
