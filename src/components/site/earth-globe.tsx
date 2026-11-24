@@ -24,16 +24,16 @@ import { cn } from "@/lib/utils";
  * Interactive 3D CARBONA globe.
  *
  * The painted brand earth is projected onto a real WebGL sphere; a 3D
- * location pin anchors the painted Egypt position and a soft pulse ring
+ * location pin anchors the Egypt position and a soft pulse ring
  * marks it. The globe spins continuously through full 360° revolutions,
  * can be grabbed and dragged in every direction — horizontal and vertical
  * (with inertia) — to explore the whole planet, and falls back to the
  * static render when WebGL is unavailable.
  */
 
-// Painted pin-tip location in the derived equirectangular texture.
-const PIN_LAT = 36.95;
-const PIN_LON = 38.41;
+// Pin location on the real-geography texture: Cairo, Egypt.
+const PIN_LAT = 30.04;
+const PIN_LON = 31.24;
 // View-center meridian of the texture (Africa front and center).
 const CENTER_LON = 20;
 // Continuous revolution: one full 360° turn every SPIN_PERIOD seconds.
