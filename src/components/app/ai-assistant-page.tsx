@@ -262,7 +262,7 @@ export function AiAssistantPage() {
             {messages.length === 0 && !chatMut.isPending ? (
               <div className="mx-auto flex h-full max-w-md flex-col items-center justify-center gap-4 text-center">
                 <Image
-                  src="/mascot.png"
+                  src="/mascot-avatar.png"
                   alt="CARBONA"
                   width={80}
                   height={80}
@@ -297,7 +297,7 @@ export function AiAssistantPage() {
                   ) : (
                     <div key={m.id} className="flex items-start gap-2.5">
                       <Image
-                        src="/mascot.png"
+                        src="/mascot-avatar.png"
                         alt=""
                         width={32}
                         height={32}
@@ -312,7 +312,7 @@ export function AiAssistantPage() {
                 {chatMut.isPending && (
                   <div className="flex items-start gap-2.5">
                     <Image
-                      src="/mascot.png"
+                      src="/mascot-avatar.png"
                       alt=""
                       width={32}
                       height={32}
@@ -413,7 +413,7 @@ export function AiAssistantPage() {
             ))}
           </div>
           <div className="flex justify-center pt-3">
-            <Image src="/mascot.png" alt="" width={48} height={48} className="size-12 rounded-full bg-accent p-1" />
+            <Image src="/mascot-avatar.png" alt="" width={48} height={48} className="size-12 rounded-full bg-accent p-1" />
           </div>
         </aside>
       </div>

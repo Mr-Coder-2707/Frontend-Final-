@@ -69,8 +69,8 @@ export function BootSplash() {
         <img
           src="/mascot.png"
           alt=""
-          width={145}
-          height={112}
+          width={624}
+          height={420}
           className="splash-mascot animate-[splash-float_3.4s_ease-in-out_0.7s_infinite]"
           fetchPriority="high"
         />

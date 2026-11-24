@@ -10,8 +10,8 @@ export function LogoMark({ className }: { className?: string }) {
     <Image
       src="/mascot.png"
       alt="CARBONA"
-      width={145}
-      height={112}
+      width={624}
+      height={420}
       priority
       className={cn("h-10 w-auto", className)}
     />
