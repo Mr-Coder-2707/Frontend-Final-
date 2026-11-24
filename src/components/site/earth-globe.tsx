@@ -18,20 +18,28 @@ import {
   useThree,
   type ThreeEvent,
 } from "@react-three/fiber";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, MapPin, X } from "lucide-react";
+import type { Feature } from "geojson";
+import { geoContains } from "d3-geo";
+import { feature as topoFeature } from "topojson-client";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
+import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
 
 /**
  * Interactive 3D CARBONA globe.
  *
- * The painted brand earth is projected onto a real WebGL sphere; a 3D
- * location pin anchors the Egypt position and a soft pulse ring
- * marks it. The globe spins continuously through full 360° revolutions,
- * can be grabbed and dragged in every direction — horizontal and vertical
- * (with inertia) — to explore the whole planet, and falls back to the
- * static render when WebGL is unavailable.
+ * A real-geography earth is projected onto a WebGL sphere; clicking any
+ * country moves the classic map pin there and opens a country card. The
+ * globe spins continuously through full 360° revolutions, can be grabbed
+ * and dragged in every direction — horizontal and vertical (with inertia)
+ * — to explore the whole planet, and falls back to the static render when
+ * WebGL is unavailable.
  */
 
-// Pin location on the real-geography texture: Cairo, Egypt.
+// Default pin location on the real-geography texture: Cairo, Egypt.
 const PIN_LAT = 30.04;
 const PIN_LON = 31.24;
 // View-center meridian of the texture (Africa front and center).
@@ -42,6 +50,14 @@ const SPIN_SPEED = (Math.PI * 2) / SPIN_PERIOD;
 const DRAG_SCALE = 0.0062;
 // Vertical drag limit — lets you reach both poles without the drag axis flipping.
 const PITCH_LIMIT = THREE.MathUtils.degToRad(85);
+// Billboard pin height in world units (globe radius = 1).
+const PIN_HEIGHT = 0.27;
+// Movement (px) past which a pointer gesture counts as a drag, not a click.
+const CLICK_SLOP = 6;
+const CARD_EASE = [0.22, 1, 0.36, 1] as const;
+
+type LatLon = { lat: number; lon: number };
+type CountryHit = LatLon & { name: string };
 
 /** three.js sphere position for a geographic coordinate (image-top = north). */
 function latLonToVec3(lat: number, lon: number, radius = 1): THREE.Vector3 {
@@ -52,6 +68,15 @@ function latLonToVec3(lat: number, lon: number, radius = 1): THREE.Vector3 {
     radius * Math.cos(theta),
     radius * Math.sin(phi) * Math.sin(theta),
   );
+}
+
+/** Inverse of latLonToVec3 for a unit vector. */
+function vec3ToLatLon(v: THREE.Vector3): LatLon {
+  const n = v.clone().normalize();
+  const lat = 90 - THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(n.y, -1, 1)));
+  let lon = THREE.MathUtils.radToDeg(Math.atan2(n.z, -n.x)) - 180;
+  if (lon <= -180) lon += 360;
+  return { lat, lon };
 }
 
 function webglAvailable(): boolean {
@@ -65,6 +90,48 @@ function webglAvailable(): boolean {
     return false;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Country lookup — Natural Earth data, resolved lazily on first click */
+/* ------------------------------------------------------------------ */
+
+let countriesPromise: Promise<Feature[]> | null = null;
+
+function loadCountries(): Promise<Feature[]> {
+  if (!countriesPromise) {
+    countriesPromise = fetch("/geo/countries-110m.json")
+      .then((res) => res.json())
+      .then((topo) => {
+        const collection = topoFeature(
+          topo as never,
+          (topo as { objects: { countries: never } }).objects.countries,
+        ) as unknown as { features: Feature[] };
+        return collection.features;
+      })
+      .catch(() => {
+        countriesPromise = null;
+        return [];
+      });
+  }
+  return countriesPromise;
+}
+
+async function lookupCountry(lat: number, lon: number): Promise<string | null> {
+  const features = await loadCountries();
+  for (const feature of features) {
+    if (geoContains(feature, [lon, lat])) {
+      const name = (feature.properties as { name?: string } | null)?.name;
+      if (name) return name;
+    }
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3D pieces                                                           */
+/* ------------------------------------------------------------------ */
+
+const UP = new THREE.Vector3(0, 1, 0);
 
 function PulseRing({
   phase,
@@ -104,47 +171,101 @@ function PulseRing({
   );
 }
 
-function LocationPin({ reducedMotion }: { reducedMotion: boolean }) {
-  const { position, quaternion } = useMemo(() => {
-    const p = latLonToVec3(PIN_LAT, PIN_LON, 1).normalize();
-    const q = new THREE.Quaternion().setFromUnitVectors(
-      new THREE.Vector3(0, 1, 0),
-      p,
-    );
-    return { position: p, quaternion: q };
-  }, []);
+/** Classic teardrop map marker with a white circular cutout — drawn once. */
+function makePinTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 320;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    // Teardrop body: rounded head tapering to a point at the bottom.
+    ctx.beginPath();
+    ctx.moveTo(128, 314);
+    ctx.bezierCurveTo(112, 288, 44, 208, 44, 118);
+    ctx.arc(128, 118, 84, Math.PI, 0, false);
+    ctx.bezierCurveTo(212, 208, 144, 288, 128, 314);
+    ctx.closePath();
+    ctx.fillStyle = "#0b4e24";
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#093e1f";
+    ctx.stroke();
+    // White circular cutout, matching the brand design.
+    ctx.beginPath();
+    ctx.arc(128, 118, 33, 0, Math.PI * 2);
+    ctx.fillStyle = "#fffdf4";
+    ctx.fill();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/**
+ * The location marker: pulse rings glued to the surface plus a
+ * camera-facing billboard pin so the teardrop reads perfectly from
+ * every angle. Glides smoothly to whichever country is selected.
+ */
+function LocationPin({
+  targetLat,
+  targetLon,
+  reducedMotion,
+}: {
+  targetLat: number;
+  targetLon: number;
+  reducedMotion: boolean;
+}) {
+  const group = useRef<THREE.Group>(null);
+  const pinTexture = useMemo(() => makePinTexture(), []);
+  const initialDir = useMemo(() => latLonToVec3(PIN_LAT, PIN_LON, 1).normalize(), []);
+  const target = useRef<THREE.Vector3>(initialDir);
+  const dir = useRef<THREE.Vector3>(initialDir.clone());
+
+  useEffect(() => {
+    target.current.copy(latLonToVec3(targetLat, targetLon, 1).normalize());
+  }, [targetLat, targetLon]);
+
+  useEffect(() => () => pinTexture.dispose(), [pinTexture]);
+
+  useFrame((_, rawDt) => {
+    const g = group.current;
+    if (!g) return;
+    const dt = Math.min(rawDt, 0.05);
+    if (reducedMotion) {
+      dir.current.copy(target.current);
+    } else {
+      dir.current.lerp(target.current, 1 - Math.exp(-dt * 6));
+      dir.current.normalize();
+    }
+    g.position.copy(dir.current);
+    g.quaternion.setFromUnitVectors(UP, dir.current);
+  });
 
   return (
-    <group position={position} quaternion={quaternion}>
-      {/* teardrop body — apex touching the surface */}
-      <mesh position={[0, 0.056, 0]} rotation={[Math.PI, 0, 0]}>
-        <coneGeometry args={[0.034, 0.112, 24]} />
-        <meshStandardMaterial color="#0b4e24" roughness={0.38} metalness={0} />
-      </mesh>
-      {/* head */}
-      <mesh position={[0, 0.124, 0]}>
-        <sphereGeometry args={[0.05, 28, 28]} />
-        <meshStandardMaterial color="#0b4e24" roughness={0.38} metalness={0} />
-      </mesh>
-      {/* cream highlight dome */}
-      <mesh position={[0, 0.148, 0]}>
-        <sphereGeometry args={[0.022, 20, 20]} />
-        <meshStandardMaterial color="#fffdf4" roughness={0.45} metalness={0} />
-      </mesh>
-      {/* soft pulse marking the location */}
+    <group ref={group}>
+      {/* soft pulse marking the pinned location */}
       <PulseRing phase={0} reducedMotion={reducedMotion} />
       <PulseRing phase={0.5} reducedMotion={reducedMotion} />
+      {/* billboard pin — tip rests on the surface */}
+      <sprite position={[0, 0.15, 0]} scale={[PIN_HEIGHT * 0.8, PIN_HEIGHT, 1]}>
+        <spriteMaterial map={pinTexture} transparent depthWrite={false} />
+      </sprite>
     </group>
   );
 }
 
 function GlobeMesh({
   reducedMotion,
-  dragging,
+  spinning,
+  pinTarget,
+  onGlobeClick,
   onDragChange,
 }: {
   reducedMotion: boolean;
-  dragging: boolean;
+  spinning: boolean;
+  pinTarget: LatLon;
+  onGlobeClick?: (lat: number, lon: number) => void;
   onDragChange?: (dragging: boolean) => void;
 }) {
   const group = useRef<THREE.Group>(null);
@@ -162,7 +283,8 @@ function GlobeMesh({
   const pitch = useRef(0);
   const yawInertia = useRef(0);
   const pitchInertia = useRef(0);
-  const drag = useRef({ active: false, lastX: 0, lastY: 0 });
+  const drag = useRef({ active: false, lastX: 0, lastY: 0, moved: 0 });
+  const suppressClick = useRef(false);
 
   useEffect(() => {
     /* eslint-disable react-hooks/immutability -- three.js textures are configured imperatively by design */
@@ -175,9 +297,10 @@ function GlobeMesh({
   const onPointerDown = useCallback(
     (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
-      drag.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+      drag.current = { active: true, lastX: e.clientX, lastY: e.clientY, moved: 0 };
       yawInertia.current = 0;
       pitchInertia.current = 0;
+      suppressClick.current = false;
       onDragChange?.(true);
     },
     [onDragChange],
@@ -190,6 +313,7 @@ function GlobeMesh({
     const dy = e.clientY - drag.current.lastY;
     drag.current.lastX = e.clientX;
     drag.current.lastY = e.clientY;
+    drag.current.moved += Math.abs(dx) + Math.abs(dy);
     yaw.current += dx * DRAG_SCALE;
     pitch.current = THREE.MathUtils.clamp(
       pitch.current + dy * DRAG_SCALE,
@@ -203,6 +327,7 @@ function GlobeMesh({
   const endDrag = useCallback(() => {
     if (!drag.current.active) return;
     drag.current.active = false;
+    if (drag.current.moved > CLICK_SLOP) suppressClick.current = true;
     onDragChange?.(false);
   }, [onDragChange]);
 
@@ -220,12 +345,27 @@ function GlobeMesh({
     };
   }, [onDragMove, endDrag]);
 
+  const onMeshClick = useCallback(
+    (e: ThreeEvent<MouseEvent>) => {
+      if (suppressClick.current) {
+        suppressClick.current = false;
+        return;
+      }
+      const g = group.current;
+      if (!g) return;
+      const local = g.worldToLocal(e.point.clone());
+      const { lat, lon } = vec3ToLatLon(local);
+      onGlobeClick?.(lat, lon);
+    },
+    [onGlobeClick],
+  );
+
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const g = group.current;
     if (!g || reducedMotion) return;
 
-    if (!drag.current.active) {
+    if (!drag.current.active && spinning) {
       // continuous 360° spin — drag inertia glides on top of the base rate,
       // so a fling simply speeds/slowers the revolution before settling back
       yaw.current += (SPIN_SPEED + yawInertia.current) * dt;
@@ -247,11 +387,15 @@ function GlobeMesh({
 
   return (
     <group ref={group} rotation={[0, yawBase, 0]}>
-      <mesh onPointerDown={onPointerDown}>
+      <mesh onPointerDown={onPointerDown} onClick={onMeshClick}>
         <sphereGeometry args={[1, 96, 64]} />
         <meshLambertMaterial map={texture} />
       </mesh>
-      <LocationPin reducedMotion={reducedMotion} />
+      <LocationPin
+        targetLat={pinTarget.lat}
+        targetLon={pinTarget.lon}
+        reducedMotion={reducedMotion}
+      />
     </group>
   );
 }
@@ -259,11 +403,15 @@ function GlobeMesh({
 function GlobeSceneInner({
   reducedMotion,
   visible,
-  onDragChange,
+  spinning,
+  pinTarget,
+  onGlobeClick,
 }: {
   reducedMotion: boolean;
   visible: boolean;
-  onDragChange?: (v: boolean) => void;
+  spinning: boolean;
+  pinTarget: LatLon;
+  onGlobeClick?: (lat: number, lon: number) => void;
 }) {
   const [dragging, setDragging] = useState(false);
 
@@ -291,7 +439,9 @@ function GlobeSceneInner({
       <Suspense fallback={null}>
         <GlobeMesh
           reducedMotion={reducedMotion}
-          dragging={dragging}
+          spinning={spinning}
+          pinTarget={pinTarget}
+          onGlobeClick={onGlobeClick}
           onDragChange={setDragging}
         />
       </Suspense>
@@ -327,11 +477,19 @@ class GlobeErrorBoundary extends Component<
   }
 }
 
+function formatCoord(value: number, positive: string, negative: string): string {
+  return `${Math.abs(value).toFixed(1)}° ${value >= 0 ? positive : negative}`;
+}
+
 export default function EarthGlobe({ className }: { className?: string }) {
+  const { t } = useI18n();
   const [webgl] = useState(() => webglAvailable());
   const [reducedMotion, setReducedMotion] = useState(false);
-  const wrapper = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
+  const [selected, setSelected] = useState<CountryHit | null>(null);
+  const [pinTarget, setPinTarget] = useState<LatLon>({ lat: PIN_LAT, lon: PIN_LON });
+  const [resolving, setResolving] = useState(false);
+  const wrapper = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -352,6 +510,27 @@ export default function EarthGlobe({ className }: { className?: string }) {
     return () => io.disconnect();
   }, []);
 
+  const handleGlobeClick = useCallback((lat: number, lon: number) => {
+    setResolving(true);
+    lookupCountry(lat, lon)
+      .then((name) => {
+        if (name) {
+          setSelected({ name, lat, lon });
+          setPinTarget({ lat, lon });
+        } else {
+          // tapped the ocean — deselect and send the pin home to Egypt
+          setSelected(null);
+          setPinTarget({ lat: PIN_LAT, lon: PIN_LON });
+        }
+      })
+      .finally(() => setResolving(false));
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setSelected(null);
+    setPinTarget({ lat: PIN_LAT, lon: PIN_LON });
+  }, []);
+
   const showCanvas = webgl;
 
   return (
@@ -370,9 +549,59 @@ export default function EarthGlobe({ className }: { className?: string }) {
           <GlobeSceneInner
             reducedMotion={reducedMotion}
             visible={visible}
+            spinning={!selected && !resolving}
+            pinTarget={pinTarget}
+            onGlobeClick={handleGlobeClick}
           />
         </GlobeErrorBoundary>
       )}
+
+      {/* Selected-country card */}
+      <AnimatePresence>
+        {selected && (
+          <motion.aside
+            key="country-card"
+            initial={{ opacity: 0, y: 14, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.97 }}
+            transition={{ duration: 0.28, ease: CARD_EASE }}
+            aria-label={selected.name}
+            className="absolute inset-x-3 bottom-3 z-10 rounded-2xl border border-border bg-card/95 p-3.5 shadow-lg backdrop-blur sm:inset-x-auto sm:w-60"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="grid size-8 place-items-center rounded-full bg-accent text-forest-700">
+                <MapPin className="size-4" aria-hidden="true" />
+              </span>
+              <button
+                type="button"
+                onClick={clearSelection}
+                aria-label={t("common.close")}
+                className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-forest-700"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              {t("landing.hero.countrySelected")}
+            </p>
+            <p className="display mt-0.5 text-lg font-semibold leading-snug">
+              {selected.name}
+            </p>
+            <p className="mt-1 text-xs tabular-nums text-muted-foreground">
+              {formatCoord(selected.lat, "N", "S")} ·{" "}
+              {formatCoord(selected.lon, "E", "W")}
+            </p>
+            <Button
+              size="sm"
+              className="mt-3 h-9 w-full rounded-full"
+              onClick={() => navigate("/register/type")}
+            >
+              {t("landing.hero.getStarted")}
+              <ArrowRight className="rtl-flip size-4" aria-hidden="true" />
+            </Button>
+          </motion.aside>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

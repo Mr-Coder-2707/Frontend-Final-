@@ -87,7 +87,7 @@ export function LandingHero() {
             {/* Earth — interactive 3D globe pinned on Egypt, floating above a soft shadow */}
             <Reveal delay={150} className="relative mx-auto w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[520px]">
               <div
-                role="img"
+                role="region"
                 aria-label={`${t("landing.hero.earthAlt")}. ${t("landing.hero.earthHint")}`}
                 className="relative aspect-square animate-[globe-idle_7s_ease-in-out_infinite]"
               >
