@@ -26,8 +26,9 @@ import { cn } from "@/lib/utils";
  * The painted brand earth is projected onto a real WebGL sphere; a 3D
  * location pin anchors the painted Egypt position and a soft pulse ring
  * marks it. The globe spins continuously through full 360° revolutions,
- * can be grabbed and spun with inertia (resuming the spin on release),
- * and falls back to the static render when WebGL is unavailable.
+ * can be grabbed and dragged in every direction — horizontal and vertical
+ * (with inertia) — to explore the whole planet, and falls back to the
+ * static render when WebGL is unavailable.
  */
 
 // Painted pin-tip location in the derived equirectangular texture.
@@ -39,6 +40,8 @@ const CENTER_LON = 20;
 const SPIN_PERIOD = 45;
 const SPIN_SPEED = (Math.PI * 2) / SPIN_PERIOD;
 const DRAG_SCALE = 0.0062;
+// Vertical drag limit — lets you reach both poles without the drag axis flipping.
+const PITCH_LIMIT = THREE.MathUtils.degToRad(85);
 
 /** three.js sphere position for a geographic coordinate (image-top = north). */
 function latLonToVec3(lat: number, lon: number, radius = 1): THREE.Vector3 {
@@ -156,8 +159,10 @@ function GlobeMesh({
     [],
   );
   const yaw = useRef(yawBase);
-  const inertia = useRef(0);
-  const drag = useRef({ active: false, lastX: 0 });
+  const pitch = useRef(0);
+  const yawInertia = useRef(0);
+  const pitchInertia = useRef(0);
+  const drag = useRef({ active: false, lastX: 0, lastY: 0 });
 
   useEffect(() => {
     /* eslint-disable react-hooks/immutability -- three.js textures are configured imperatively by design */
@@ -170,20 +175,29 @@ function GlobeMesh({
   const onPointerDown = useCallback(
     (e: ThreeEvent<PointerEvent>) => {
       e.stopPropagation();
-      drag.current = { active: true, lastX: e.clientX };
-      inertia.current = 0;
-      gl.domElement.setPointerCapture?.(e.pointerId);
+      drag.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+      yawInertia.current = 0;
+      pitchInertia.current = 0;
       onDragChange?.(true);
     },
-    [gl, onDragChange],
+    [onDragChange],
   );
 
-  const onPointerMove = useCallback((e: ThreeEvent<PointerEvent>) => {
-    if (!drag.current.active) return;
+  /* Window-level tracking so the drag keeps working in every direction,
+     even when the cursor leaves the sphere silhouette mid-gesture. */
+  const onDragMove = useCallback((e: PointerEvent) => {
     const dx = e.clientX - drag.current.lastX;
+    const dy = e.clientY - drag.current.lastY;
     drag.current.lastX = e.clientX;
+    drag.current.lastY = e.clientY;
     yaw.current += dx * DRAG_SCALE;
-    inertia.current = THREE.MathUtils.clamp(dx * DRAG_SCALE * 60, -2.6, 2.6);
+    pitch.current = THREE.MathUtils.clamp(
+      pitch.current + dy * DRAG_SCALE,
+      -PITCH_LIMIT,
+      PITCH_LIMIT,
+    );
+    yawInertia.current = THREE.MathUtils.clamp(dx * DRAG_SCALE * 60, -2.6, 2.6);
+    pitchInertia.current = THREE.MathUtils.clamp(dy * DRAG_SCALE * 60, -2.6, 2.6);
   }, []);
 
   const endDrag = useCallback(() => {
@@ -193,31 +207,47 @@ function GlobeMesh({
   }, [onDragChange]);
 
   useEffect(() => {
+    const move = (e: PointerEvent) => {
+      if (drag.current.active) onDragMove(e);
+    };
+    window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
     return () => {
+      window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", endDrag);
       window.removeEventListener("pointercancel", endDrag);
     };
-  }, [endDrag]);
+  }, [onDragMove, endDrag]);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const g = group.current;
-    if (!g || drag.current.active || reducedMotion) return;
+    if (!g || reducedMotion) return;
 
-    // continuous 360° spin — drag inertia glides on top of the base rate,
-    // so a fling simply speeds/slowers the revolution before settling back
-    yaw.current += (SPIN_SPEED + inertia.current) * dt;
-    inertia.current *= Math.exp(-dt * 2.4);
-    // wrap the angle so long sessions never lose float precision
-    yaw.current %= Math.PI * 2;
-    g.rotation.y = yaw.current;
+    if (!drag.current.active) {
+      // continuous 360° spin — drag inertia glides on top of the base rate,
+      // so a fling simply speeds/slowers the revolution before settling back
+      yaw.current += (SPIN_SPEED + yawInertia.current) * dt;
+      yawInertia.current *= Math.exp(-dt * 2.4);
+      pitch.current = THREE.MathUtils.clamp(
+        pitch.current + pitchInertia.current * dt,
+        -PITCH_LIMIT,
+        PITCH_LIMIT,
+      );
+      pitchInertia.current *= Math.exp(-dt * 3);
+      // wrap the angle so long sessions never lose float precision
+      yaw.current %= Math.PI * 2;
+    }
+
+    // XYZ euler order tilts around the screen axis after the yaw spin,
+    // giving natural orbit-style movement in every direction
+    g.rotation.set(pitch.current, yaw.current, 0);
   });
 
   return (
     <group ref={group} rotation={[0, yawBase, 0]}>
-      <mesh onPointerDown={onPointerDown} onPointerMove={onPointerMove}>
+      <mesh onPointerDown={onPointerDown}>
         <sphereGeometry args={[1, 96, 64]} />
         <meshLambertMaterial map={texture} />
       </mesh>
