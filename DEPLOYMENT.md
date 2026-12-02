@@ -4,12 +4,12 @@
 
 The frontend is a Next.js 16 App Router application that builds as a static
 site. It does not need a database, persistent filesystem, backend, or AI service
-to render the public landing page. Vercel's Next.js detection reads the build
-script and emits the static `out/` directory; no project-level domain or
-production deployment setting is changed by this repository.
+to render the public landing page. The app still builds with Next.js, while
+`vercel.json` selects Vercel's `Other` framework preset so Vercel serves the
+static export from `out/` instead of invoking its Next.js output adapter.
 
-1. Import the `frontend-vercel` branch into Vercel and keep the existing project
-   domain settings unchanged.
+1. Connect the branch you intend to deploy and keep the existing project domain
+   settings unchanged.
 2. Use the repository root as the project root and Node.js 24 or newer.
 3. Use the detected install command (`pnpm install --frozen-lockfile`). Vercel
    runs `npm run build` (`next build`) and serves the static `out/` directory.
