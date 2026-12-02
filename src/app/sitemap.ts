@@ -1,0 +1,8 @@
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "../lib/site.ts";
+
+export const dynamic = "force-static";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return SITE_URL ? [{ url: SITE_URL, priority: 1 }] : [];
+}

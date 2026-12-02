@@ -28,7 +28,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
 
 import { cn } from "@/lib/utils";
-import { Link, navigate, useRoute } from "@/lib/router";
+import { Link, navigate, useRoute, useRouterStore } from "@/lib/router";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/store/session";
 import { recordsApi } from "@/lib/api/records";
@@ -38,7 +38,6 @@ import type { Role } from "@/lib/api/types";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,7 +50,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { IconCircle } from "@/components/shared/primitives";
 import { Logo, LogoMark } from "@/components/shared/logo";
-import { SkinMenu } from "@/components/shared/skin-switcher";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 // ---------------------------------------------------------------------------
 
@@ -70,17 +69,6 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 const canSeeAdmin = (role?: Role) => role === "COMPANY_ADMIN" || role === "MANAGER";
-
-function initialsOf(name: string): string {
-  return (
-    name
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join("") || "C"
-  );
-}
 
 function readCollapsed(): boolean {
   try {
@@ -465,15 +453,15 @@ function MobileNavSheet({
         className="brand-rail w-[280px] gap-0 border-white/10 p-0 [&>button]:end-4! [&>button]:start-auto!"
       >
         <SheetTitle className="sr-only">{t("app.nav.dashboard")}</SheetTitle>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <Image
             src="/nile-scene.png"
             alt=""
             fill
             sizes="280px"
-            className="object-cover object-bottom opacity-40"
+            className="object-cover object-bottom opacity-60"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/40 to-transparent" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,#052315_0%,rgba(5,35,21,0.3)_20%,rgba(5,35,21,0.1)_42%,#052315_100%)]" />
         </div>
         <div className="relative z-10 flex h-full flex-col">
           <div className="flex h-16 shrink-0 items-center px-4">
@@ -544,17 +532,30 @@ function PendingScreen() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang } = useI18n();
+  const route = useRoute();
+  const isAiAssistant = route === "/ai-assistant";
   const user = useSession((s) => s.user);
   const logout = useSession((s) => s.logout);
   const { resolvedTheme, setTheme } = useTheme();
 
-  const [collapsed, setCollapsed] = React.useState(false);
+  const [collapsed, setCollapsed] = React.useState(readCollapsed);
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [mounted, setMounted] = React.useState(false);
+  const [aiSidebarVisible, setAiSidebarVisible] = React.useState(true);
 
   React.useEffect(() => {
-    setMounted(true);
-    setCollapsed(readCollapsed());
+    const handleSidebarVisibility = (event: Event) => {
+      setAiSidebarVisible((event as CustomEvent<{ visible: boolean }>).detail.visible);
+    };
+    window.addEventListener("ai-sidebar-visibility", handleSidebarVisibility);
+    const unsubscribe = useRouterStore.subscribe((state, previousState) => {
+      if (state.path !== previousState.path && state.path !== "/ai-assistant") {
+        setAiSidebarVisible(true);
+      }
+    });
+    return () => {
+      window.removeEventListener("ai-sidebar-visibility", handleSidebarVisibility);
+      unsubscribe();
+    };
   }, []);
 
   const toggleCollapsed = React.useCallback(() => {
@@ -569,29 +570,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     navigate("/login");
   }, [logout]);
 
-  const isDark = mounted && resolvedTheme === "dark";
+  const isDark = resolvedTheme === "dark";
 
   if (user?.status === "PENDING") return <PendingScreen />;
 
   return (
-    <div className="min-h-svh bg-background">
+    <div className={cn("relative bg-background", isAiAssistant ? "h-svh overflow-hidden" : "min-h-svh")}>
       {/* ------------------------------------------------ desktop sidebar */}
-      <aside
+      {!isAiAssistant && <aside
         className={cn(
           "brand-rail fixed inset-y-0 start-0 z-40 hidden flex-col overflow-hidden transition-[width] duration-200 lg:flex",
           collapsed ? "w-[76px]" : "w-[260px]",
         )}
       >
         {/* Nile dusk photo layer */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-60" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <Image
             src="/nile-scene.png"
             alt=""
             fill
             sizes="260px"
-            className="object-cover object-bottom opacity-40"
+            className="object-cover object-bottom opacity-60"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/40 to-transparent" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,#052315_0%,rgba(5,35,21,0.3)_20%,rgba(5,35,21,0.1)_42%,#052315_100%)]" />
         </div>
 
         <div className="relative z-10 flex h-full flex-col">
@@ -641,25 +642,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <NavList collapsed={collapsed} />
           </nav>
         </div>
-      </aside>
+      </aside>}
 
       {/* -------------------------------------------------- content column */}
       <div
         className={cn(
-          "flex min-h-svh flex-col transition-[padding] duration-200",
-          collapsed ? "lg:ps-[76px]" : "lg:ps-[260px]",
+          "flex min-h-0 flex-col transition-[padding] duration-200",
+          isAiAssistant && "h-full",
+          !isAiAssistant && "min-h-svh",
+          !isAiAssistant && (collapsed ? "lg:ps-[76px]" : "lg:ps-[260px]"),
         )}
       >
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur lg:px-8">
+        <header
+          className={cn(
+            "z-30 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur lg:px-8",
+            isAiAssistant
+              ? aiSidebarVisible
+                ? "absolute start-0 end-0 top-0 md:start-[clamp(260px,20vw,320px)]"
+                : "absolute start-0 end-0 top-0"
+              : "sticky top-0",
+          )}
+        >
           <MobileNavSheet
             open={mobileOpen}
             onOpenChange={setMobileOpen}
             onLogout={() => void handleLogout()}
           />
 
-          <div className="flex min-w-0 max-w-md flex-1">
-            <SearchMenu />
-          </div>
+          {!isAiAssistant && (
+            <div className="flex min-w-0 max-w-md flex-1">
+              <SearchMenu />
+            </div>
+          )}
 
           <div className="ms-auto flex shrink-0 items-center gap-1">
             <Button
@@ -671,8 +685,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Languages className="size-[18px]" aria-hidden="true" />
               <span className="text-xs font-semibold">{lang === "en" ? "AR" : "EN"}</span>
             </Button>
-
-            <SkinMenu />
 
             <Button
               variant="ghost"
@@ -692,11 +704,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className="h-10 gap-2 px-2"
                   aria-label={t("app.topbar.accountMenu")}
                 >
-                  <Avatar className="size-8">
-                    <AvatarFallback className="bg-forest-800 text-xs font-semibold text-primary-foreground">
-                      {initialsOf(user?.name ?? "")}
-                    </AvatarFallback>
-                  </Avatar>
+                  <UserAvatar
+                    name={user?.name ?? ""}
+                    src={user?.preferences?.avatar}
+                    className="size-8"
+                  />
                   <span className="hidden min-w-0 flex-col items-start leading-tight md:flex">
                     <span className="max-w-[160px] truncate text-sm font-medium text-foreground">
                       {user?.name}
@@ -730,7 +742,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1">{children}</main>
+        <main className={cn("flex-1", isAiAssistant && "flex min-h-0")}>{children}</main>
       </div>
     </div>
   );

@@ -1,29 +1,25 @@
 "use client";
 
-import { useState } from "react";
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import {
   ArrowRight,
   Calculator,
-  CirclePlay,
   FileText,
   Landmark,
   Leaf,
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n";
 import { navigate } from "@/lib/router";
 import { Reveal } from "./reveal";
 import { HeroBackdrop } from "./hero-backdrop";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const CAPABILITY_ICONS = [Calculator, Sparkles, Landmark, FileText] as const;
 
@@ -32,7 +28,7 @@ const EarthGlobe = dynamic(() => import("./earth-globe"), { ssr: false });
 
 export function LandingHero() {
   const { t } = useI18n();
-  const [demoOpen, setDemoOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
 
   return (
     <section id="top" className="relative overflow-hidden">
@@ -72,20 +68,35 @@ export function LandingHero() {
                     {t("landing.hero.getStarted")}
                     <ArrowRight className="rtl-flip" aria-hidden="true" />
                   </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setDemoOpen(true)}
-                    className="h-12 rounded-full bg-card px-6"
-                  >
-                    <CirclePlay className="size-5" aria-hidden="true" />
-                    {t("landing.hero.watchDemo")}
-                  </Button>
+                  <Dialog open={videoOpen} onOpenChange={setVideoOpen}>
+                    <Button
+                      variant="outline"
+                      onClick={() => setVideoOpen(true)}
+                      className="h-12 rounded-full bg-card px-6"
+                    >
+                      {t("landing.hero.watchDemo")}
+                    </Button>
+                    <DialogContent className="max-w-5xl border-0 bg-black p-2 sm:p-3">
+                      <DialogTitle className="sr-only">{t("landing.platform.title")}</DialogTitle>
+                      {videoOpen ? (
+                        <video
+                          className="aspect-video w-full rounded-md bg-black"
+                          controls
+                          autoPlay
+                          playsInline
+                          aria-label={t("landing.platform.videoAlt")}
+                        >
+                          <source src="/WhatsApp%20Video%202026-11-13%20at%204.23.12%20PM.mp4" type="video/mp4" />
+                        </video>
+                      ) : null}
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </Reveal>
             </div>
 
             {/* Earth — interactive 3D globe pinned on Egypt, floating above a soft shadow */}
-            <Reveal delay={150} className="relative mx-auto w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[520px]">
+            <Reveal delay={150} className="relative mx-auto w-full max-w-[260px] sm:max-w-[350px] lg:max-w-[420px]">
               <div
                 role="region"
                 aria-label={`${t("landing.hero.earthAlt")}. ${t("landing.hero.earthHint")}`}
@@ -128,39 +139,6 @@ export function LandingHero() {
         </div>
       </div>
 
-      {/* Product walkthrough dialog */}
-      <Dialog open={demoOpen} onOpenChange={setDemoOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader className="items-center text-center sm:items-center sm:text-center">
-            <span className="mx-auto grid size-12 place-items-center rounded-full bg-accent text-forest-700">
-              <CirclePlay className="size-6" aria-hidden="true" />
-            </span>
-            <DialogTitle className="display pt-1 text-xl font-semibold">
-              {t("landing.demo.title")}
-            </DialogTitle>
-            <DialogDescription>{t("landing.demo.desc")}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:justify-center">
-            <Button
-              className="rounded-full"
-              onClick={() => {
-                setDemoOpen(false);
-                navigate("/login");
-              }}
-            >
-              {t("landing.hero.getStarted")}
-              <ArrowRight className="rtl-flip" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="outline"
-              className="rounded-full bg-card"
-              onClick={() => setDemoOpen(false)}
-            >
-              {t("common.close")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </section>
   );
 }

@@ -16,8 +16,8 @@ type RouterState = {
 };
 
 function currentPath(): string {
-  const hash = window.location.hash.replace(/^#/, "");
-  return hash === "" ? "/" : hash;
+  const hash = window.location.hash;
+  return hash.startsWith("#/") ? hash.slice(1) : "/";
 }
 
 export const useRouterStore = create<RouterState>((set) => ({

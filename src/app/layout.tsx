@@ -3,6 +3,9 @@ import { Fraunces, Geist, Geist_Mono, Cairo } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { BootSplash } from "@/components/shared/boot-splash";
+import { absoluteSiteUrl, SITE_URL } from "@/lib/site";
+
+const socialImage = absoluteSiteUrl("/earth-hero.png");
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,9 +30,16 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
+  metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
   title: "Carbon Footprint Management for Egyptian Industry | CARBONA",
   description:
     "Calculate, analyze, and reduce your carbon footprint with AI-powered insights, built for Egyptian businesses and a more sustainable future.",
+  ...(SITE_URL ? { alternates: { canonical: SITE_URL } } : {}),
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
   keywords: [
     "CARBONA",
     "كربونة",
@@ -47,12 +57,15 @@ export const metadata: Metadata = {
       "Calculate, analyze, and reduce your carbon footprint with AI-powered insights, built for Egyptian businesses.",
     siteName: "CARBONA",
     type: "website",
+    ...(SITE_URL ? { url: SITE_URL } : {}),
+    ...(socialImage ? { images: [{ url: socialImage, alt: "CARBONA carbon footprint management platform" }] } : {}),
   },
   twitter: {
     card: "summary_large_image",
     title: "Carbon Footprint Management for Egyptian Industry | CARBONA",
     description:
       "Calculate, analyze, and reduce your carbon footprint with AI-powered insights, built for Egyptian businesses.",
+    ...(socialImage ? { images: [socialImage] } : {}),
   },
 };
 

@@ -20,8 +20,7 @@ import {
 } from "@react-three/fiber";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, MapPin, X } from "lucide-react";
-import type { Feature } from "geojson";
-import { geoContains } from "d3-geo";
+import { geoContains, type ExtendedFeature } from "d3-geo";
 import { feature as topoFeature } from "topojson-client";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -95,9 +94,9 @@ function webglAvailable(): boolean {
 /* Country lookup — Natural Earth data, resolved lazily on first click */
 /* ------------------------------------------------------------------ */
 
-let countriesPromise: Promise<Feature[]> | null = null;
+let countriesPromise: Promise<ExtendedFeature[]> | null = null;
 
-function loadCountries(): Promise<Feature[]> {
+function loadCountries(): Promise<ExtendedFeature[]> {
   if (!countriesPromise) {
     countriesPromise = fetch("/geo/countries-110m.json")
       .then((res) => res.json())
@@ -105,7 +104,7 @@ function loadCountries(): Promise<Feature[]> {
         const collection = topoFeature(
           topo as never,
           (topo as { objects: { countries: never } }).objects.countries,
-        ) as unknown as { features: Feature[] };
+        ) as unknown as { features: ExtendedFeature[] };
         return collection.features;
       })
       .catch(() => {

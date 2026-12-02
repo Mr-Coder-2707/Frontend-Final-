@@ -1,12 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Cloud, Factory, Info, Pause, Play, TrendingDown, Zap } from "lucide-react";
+import { AlertTriangle, Cloud, Factory, Info, TrendingDown, Zap } from "lucide-react";
 import {
-  Area,
-  AreaChart,
   Bar,
   CartesianGrid,
   ComposedChart,
@@ -29,17 +26,8 @@ import { cn } from "@/lib/utils";
 
 const CARD = "rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(22,36,27,0.05)]";
 const EFFICIENCY_TARGET = 85;
-const SPARK_SAMPLES = 48;
-const TICK_MS = 1500;
-
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const round1 = (value: number) => Math.round(value * 10) / 10;
-
-function seedSeries(base: number): { v: number }[] {
-  return Array.from({ length: SPARK_SAMPLES }, () => ({ v: base }));
-}
-
-type MonitorMetrics = { power: number; co2: number; output: number; temp: number };
 
 export function ProductionPage() {
   const { t, lang } = useI18n();
@@ -120,7 +108,7 @@ export function ProductionPage() {
           <div className="mt-6 space-y-4">
             <KpiSection data={data} />
             <ChartCard data={data} linesLabel={chartLinesLabel} formatDay={formatDay} />
-            <RealtimeMonitorCard />
+            <TelemetryStatusCard />
             <LinesCard data={data} selectedLineId={lineId} onSelect={setLineId} />
             <AlertsCard data={data} resolveAlertText={resolveAlertText} />
           </div>
@@ -312,167 +300,18 @@ function ChartCard({
   );
 }
 
-function RealtimeMonitorCard() {
-  const { t, formatNumber } = useI18n();
-  const [playing, setPlaying] = useState(true);
-  const [metrics, setMetrics] = useState<MonitorMetrics>({ power: 8.7, co2: 5.2, output: 7.4, temp: 1449 });
-  const [powerSeries, setPowerSeries] = useState<{ v: number }[]>(() => seedSeries(8.7));
-  const [co2Series, setCo2Series] = useState<{ v: number }[]>(() => seedSeries(5.2));
-  const metricsRef = useRef(metrics);
-
-  // Simulated live feed — a gentle random walk around the plant's base load,
-  // explicitly labelled as simulated in the UI.
-  useEffect(() => {
-    if (!playing) return;
-    const id = setInterval(() => {
-      const prev = metricsRef.current;
-      const next: MonitorMetrics = {
-        power: round1(clamp(prev.power + (Math.random() - 0.5) * 0.5, 8.2, 9.2)),
-        co2: round1(clamp(prev.co2 + (Math.random() - 0.5) * 0.3, 4.9, 5.5)),
-        output: round1(clamp(prev.output + (Math.random() - 0.5) * 0.4, 7.0, 7.8)),
-        temp: Math.round(clamp(prev.temp + (Math.random() - 0.5) * 12, 1443, 1455)),
-      };
-      metricsRef.current = next;
-      setMetrics(next);
-      setPowerSeries((series) => [...series.slice(-(SPARK_SAMPLES - 1)), { v: next.power }]);
-      setCo2Series((series) => [...series.slice(-(SPARK_SAMPLES - 1)), { v: next.co2 }]);
-    }, TICK_MS);
-    return () => clearInterval(id);
-  }, [playing]);
-
-  const tiles = [
-    {
-      label: t("production.monitor.powerLoad"),
-      value: formatNumber(metrics.power, { maximumFractionDigits: 1 }),
-      unit: t("production.monitor.unitPower"),
-    },
-    {
-      label: t("production.monitor.co2Rate"),
-      value: formatNumber(metrics.co2, { maximumFractionDigits: 1 }),
-      unit: t("production.monitor.unitCo2"),
-    },
-    {
-      label: t("production.monitor.outputRate"),
-      value: formatNumber(metrics.output, { maximumFractionDigits: 1 }),
-      unit: t("production.monitor.unitOutput"),
-    },
-    {
-      label: t("production.monitor.kilnTemp"),
-      value: formatNumber(metrics.temp, { maximumFractionDigits: 0 }),
-      unit: t("production.monitor.unitTemp"),
-    },
-  ];
-
+function TelemetryStatusCard() {
+  const { t } = useI18n();
   return (
-    <section className={cn(CARD, "p-5")}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className={cn(CARD, "p-5")} aria-labelledby="telemetry-status-title">
+      <div className="flex items-start gap-3">
+        <div className="rounded-lg bg-muted p-2 text-muted-foreground"><Cloud className="size-5" aria-hidden="true" /></div>
         <div>
-          <h3 className="text-[15px] font-semibold">{t("production.monitor.title")}</h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">{t("production.monitor.subtitle")}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-            {t("production.monitor.simulated")}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? t("production.monitor.pause") : t("production.monitor.resume")}
-          >
-            {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
-            {playing ? t("production.monitor.pause") : t("production.monitor.resume")}
-          </Button>
+          <h3 id="telemetry-status-title" className="text-[15px] font-semibold">{t("production.monitor.title")}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{t("production.monitor.unavailable")}</p>
         </div>
       </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className="relative aspect-video max-h-64 overflow-hidden rounded-lg border border-border bg-muted">
-          <Image
-            src="/camera-view.png"
-            alt={t("production.monitor.camera")}
-            fill
-            sizes="(max-width: 1024px) 100vw, 55vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" aria-hidden="true" />
-          <span className="absolute top-3 start-3 inline-flex items-center gap-1.5 rounded bg-destructive/90 px-2 py-0.5 text-[10px] font-bold text-white">
-            <span className="size-1.5 animate-pulse rounded-full bg-white" aria-hidden="true" />
-            {t("production.monitor.live")}
-          </span>
-          <span className="absolute bottom-3 start-3 text-xs text-cream dark:text-foreground/90">
-            {t("production.monitor.camera")}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-2">
-            {tiles.map((tile) => (
-              <div key={tile.label} className="rounded-lg border border-border bg-background/60 p-3">
-                <p className="text-xs text-muted-foreground">{tile.label}</p>
-                <p className="mt-1 flex items-baseline gap-1">
-                  <span className="display text-xl font-semibold tabular-nums">{tile.value}</span>
-                  <span className="text-[11px] text-muted-foreground">{tile.unit}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-          <Sparkline
-            id="spark-power"
-            color="var(--chart-5)"
-            data={powerSeries}
-            caption={t("production.monitor.powerChart", { s: SPARK_SAMPLES })}
-          />
-          <Sparkline
-            id="spark-co2"
-            color="var(--chart-3)"
-            data={co2Series}
-            caption={t("production.monitor.co2Chart", { s: SPARK_SAMPLES })}
-          />
-        </div>
-      </div>
-
-      <p className="mt-4 text-xs text-muted-foreground">{t("production.monitor.note")}</p>
     </section>
-  );
-}
-
-function Sparkline({
-  id,
-  color,
-  data,
-  caption,
-}: {
-  id: string;
-  color: string;
-  data: { v: number }[];
-  caption: string;
-}) {
-  return (
-    <div>
-      <div className="h-14 overflow-hidden rounded-lg border border-border bg-background/60">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 6, right: 6, left: 6, bottom: 2 }}>
-            <defs>
-              <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={color} stopOpacity={0.45} />
-                <stop offset="100%" stopColor={color} stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <YAxis hide domain={["dataMin - 0.2", "dataMax + 0.2"]} />
-            <Area
-              type="monotone"
-              dataKey="v"
-              stroke={color}
-              strokeWidth={1.5}
-              fill={`url(#${id})`}
-              isAnimationActive={false}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-      <p className="mt-1 text-[11px] text-muted-foreground">{caption}</p>
-    </div>
   );
 }
 

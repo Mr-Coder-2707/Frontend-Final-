@@ -5,10 +5,7 @@ import {
   AlertCircle,
   Building2,
   Check,
-  CheckCircle2,
-  Chrome,
   Loader2,
-  ShieldCheck,
   UserRound,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -16,12 +13,10 @@ import { en } from "@/lib/i18n/en";
 import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { authApi } from "@/lib/api/auth";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, isServiceUnavailable } from "@/lib/api/client";
 import type { SessionUser } from "@/lib/api/types";
 import { useSession } from "@/store/session";
-import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/shared/logo";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -33,7 +28,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { FieldError, PasswordInput, isValidEmail } from "@/components/auth/auth-fields";
 
@@ -72,15 +66,13 @@ function FormError({ message }: { message: string }) {
 function LoginPage() {
   const { t } = useI18n();
   const setUser = useSession((s) => s.setUser);
-  const { toast } = useToast();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [remember, setRemember] = React.useState(false);
   const [pending, setPending] = React.useState(false);
-  const [demoPending, setDemoPending] = React.useState<"admin" | "analyst" | null>(null);
   const [fieldErrors, setFieldErrors] = React.useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = React.useState<string | null>(null);
-  const busy = pending || demoPending !== null;
+  const busy = pending;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -102,23 +94,14 @@ function LoginPage() {
         setFormError(t("auth.login.invalidCredentials"));
       } else if (err instanceof ApiError && err.code === "ACCOUNT_INACTIVE") {
         setFormError(t("auth.login.accountInactive"));
+      } else if (err instanceof ApiError && err.code === "RATE_LIMITED") {
+        setFormError(t("common.rateLimited"));
+      } else if (isServiceUnavailable(err)) {
+        setFormError(t("common.serviceUnavailable"));
       } else {
         setFormError(t("common.error"));
       }
       setPending(false);
-    }
-  }
-
-  async function handleDemo(role: "admin" | "analyst") {
-    setFormError(null);
-    setDemoPending(role);
-    try {
-      const user = await authApi.demoLogin(role);
-      setUser(user);
-      navigate("/dashboard");
-    } catch {
-      setFormError(t("common.error"));
-      setDemoPending(null);
     }
   }
 
@@ -178,21 +161,6 @@ function LoginPage() {
           {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
           {t("auth.login.signIn")}
         </Button>
-        <div className="flex items-center gap-3">
-          <Separator className="flex-1" />
-          <span className="text-xs text-muted-foreground">{t("auth.login.or")}</span>
-          <Separator className="flex-1" />
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11 w-full"
-          disabled={busy}
-          onClick={() => toast({ title: t("auth.login.googleUnavailable") })}
-        >
-          <Chrome className="size-4" aria-hidden="true" />
-          {t("auth.login.google")}
-        </Button>
         <p className="text-center text-sm text-muted-foreground">
           {t("auth.login.noAccount")}{" "}
           <button
@@ -204,40 +172,6 @@ function LoginPage() {
           </button>
         </p>
       </form>
-      <div className="mt-6 rounded-xl border border-dashed border-border bg-muted/40 p-4 text-xs">
-        <p className="font-semibold text-foreground">{t("auth.login.demoTitle")}</p>
-        <p className="mt-1 text-muted-foreground">{t("auth.login.demoSubtitle")}</p>
-        <div className="mt-3 flex flex-col gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 w-full"
-            disabled={busy}
-            onClick={() => handleDemo("admin")}
-          >
-            {demoPending === "admin" ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <ShieldCheck className="size-4" aria-hidden="true" />
-            )}
-            {t("auth.login.demoAdmin")}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 w-full"
-            disabled={busy}
-            onClick={() => handleDemo("analyst")}
-          >
-            {demoPending === "analyst" ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <UserRound className="size-4" aria-hidden="true" />
-            )}
-            {t("auth.login.demoAnalyst")}
-          </Button>
-        </div>
-      </div>
     </AuthShell>
   );
 }
@@ -361,13 +295,6 @@ function RegisterCompanyPage() {
     navigate("/dashboard");
   }, [createdUser, setSessionUser]);
 
-  // Auto-redirect once the success panel has been shown briefly.
-  React.useEffect(() => {
-    if (step !== 3 || !createdUser) return;
-    const timer = window.setTimeout(finishRegistration, 1800);
-    return () => window.clearTimeout(timer);
-  }, [step, createdUser, finishRegistration]);
-
   function handleStep1Continue(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormError(null);
@@ -388,7 +315,7 @@ function RegisterCompanyPage() {
     if (!admin.email.trim()) next.adminEmail = t("common.required");
     else if (!isValidEmail(admin.email)) next.adminEmail = t("common.invalidEmail");
     if (!admin.password) next.adminPassword = t("common.required");
-    else if (admin.password.length < 8) next.adminPassword = t("common.weakPassword");
+    else if (admin.password.length < 12) next.adminPassword = t("common.weakPassword");
     if (!admin.confirm) next.adminConfirm = t("common.required");
     else if (admin.confirm !== admin.password) next.adminConfirm = t("auth.registerCompany.step2.mismatch");
     setFieldErrors(next);
@@ -420,6 +347,8 @@ function RegisterCompanyPage() {
           setStep(1);
         } else if (code === "WEAK_PASSWORD") {
           setFieldErrors({ adminPassword: t("common.weakPassword") });
+        } else if (isServiceUnavailable(err)) {
+          setFormError(t("common.serviceUnavailable"));
         } else {
           setFormError(t("common.error"));
         }
@@ -439,9 +368,6 @@ function RegisterCompanyPage() {
             {t("auth.registerCompany.step3.title")}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">{t("auth.registerCompany.step3.desc")}</p>
-          <div className="mt-6 w-full rounded-xl border border-dashed border-border bg-muted/40 p-4 text-xs text-muted-foreground">
-            {t("auth.registerCompany.sampleNote")}
-          </div>
           <Button
             className="mt-6 h-11 w-full"
             onClick={finishRegistration}
@@ -667,7 +593,7 @@ function RegisterEmployeePage() {
     if (!email.trim()) next.email = t("common.required");
     else if (!isValidEmail(email)) next.email = t("common.invalidEmail");
     if (!password) next.password = t("common.required");
-    else if (password.length < 8) next.password = t("common.weakPassword");
+    else if (password.length < 12) next.password = t("common.weakPassword");
     if (!confirm) next.confirm = t("common.required");
     else if (confirm !== password) next.confirm = t("auth.registerEmployee.mismatch");
     setFieldErrors(next);
@@ -688,6 +614,8 @@ function RegisterEmployeePage() {
           setFieldErrors({ email: t("auth.registerEmployee.emailTaken") });
         } else if (errorCode === "WEAK_PASSWORD") {
           setFieldErrors({ password: t("common.weakPassword") });
+        } else if (isServiceUnavailable(err)) {
+          setFormError(t("common.serviceUnavailable"));
         } else {
           setFormError(t("common.error"));
         }
@@ -779,75 +707,13 @@ function RegisterEmployeePage() {
 // ---------------------------------------------------------------------------
 function ForgotPasswordPage() {
   const { t } = useI18n();
-  const [email, setEmail] = React.useState("");
-  const [fieldError, setFieldError] = React.useState<string | null>(null);
-  const [pending, setPending] = React.useState(false);
-  const [sent, setSent] = React.useState(false);
-  const timerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!email.trim()) {
-      setFieldError(t("common.required"));
-      return;
-    }
-    if (!isValidEmail(email)) {
-      setFieldError(t("common.invalidEmail"));
-      return;
-    }
-    setFieldError(null);
-    setPending(true);
-    // Honest demo behavior: there is no mail backend in this build, so the
-    // request is simulated locally before showing the confirmation state.
-    timerRef.current = window.setTimeout(() => {
-      setPending(false);
-      setSent(true);
-    }, 600);
-  }
-
   return (
     <AuthShell showBack>
       <AuthHeader titleKey="auth.forgot.title" subtitleKey="auth.forgot.subtitle" />
-      {sent ? (
-        <div className="flex flex-col gap-4">
-          <Alert className="border-forest-600/40 bg-accent text-accent-foreground">
-            <CheckCircle2 className="size-4 text-forest-700" aria-hidden="true" />
-            <AlertTitle>{t("auth.forgot.sent")}</AlertTitle>
-            <AlertDescription>{t("auth.forgot.backendNote")}</AlertDescription>
-          </Alert>
-          <Button variant="outline" className="h-11" onClick={() => navigate("/login")}>
-            {t("common.backToLogin")}
-          </Button>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="forgot-email">{t("auth.forgot.email")}</Label>
-            <Input
-              id="forgot-email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-11"
-              aria-invalid={Boolean(fieldError) || undefined}
-              aria-describedby={fieldError ? "forgot-email-error" : undefined}
-            />
-            <FieldError id="forgot-email-error" message={fieldError ?? undefined} />
-          </div>
-          <Button type="submit" className="h-11 w-full" disabled={pending}>
-            {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            {t("auth.forgot.submit")}
-          </Button>
-        </form>
-      )}
+      <FormError message={t("auth.forgot.unavailable")} />
+      <Button variant="outline" className="mt-5 h-11 w-full" onClick={() => navigate("/login")}>
+        {t("common.backToLogin")}
+      </Button>
     </AuthShell>
   );
 }

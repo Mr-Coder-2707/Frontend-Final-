@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../.prisma-client"
 }
 
 datasource db {
@@ -179,9 +180,20 @@ model Message {
   conversationId String
   role           String   // user | assistant
   content        String
+  model          String?
+  status         String   @default("complete") // pending | complete | failed
+  errorCode      String?
   createdAt      DateTime @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model ApiRateLimit {
+  key         String   @id
+  windowStart DateTime
+  requestCount Int
+
+  @@index([windowStart])
 }
 
 // Landing-page early-access signups (public, pre-auth).

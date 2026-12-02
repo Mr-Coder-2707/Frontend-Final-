@@ -103,10 +103,17 @@ function AllRecordsTab() {
           <p className="mt-0.5 text-xs text-muted-foreground">{t("records.all.subtitle")}</p>
         </div>
         <Button asChild variant="outline" size="sm">
-          <a href={recordsApi.exportUrl()} download>
-            <Download className="size-4" />
-            {t("records.all.export")}
-          </a>
+          {recordsApi.exportUrl() ? (
+            <a href={recordsApi.exportUrl() ?? undefined} download>
+              <Download className="size-4" />
+              {t("records.all.export")}
+            </a>
+          ) : (
+            <button type="button" disabled title={t("common.serviceUnavailable")}>
+              <Download className="size-4" />
+              {t("records.all.export")}
+            </button>
+          )}
         </Button>
       </div>
 

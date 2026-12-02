@@ -160,13 +160,10 @@ function Panel({
 /** Recommendation thumbnail — falls back gracefully if the asset is missing. */
 function RecImage({ src, alt }: { src: string; alt: string }) {
   const FALLBACK = "/thumb-kiln.png";
-  const [current, setCurrent] = React.useState(src);
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
+  const current = failedSrc === src ? FALLBACK : src;
 
-  React.useEffect(() => {
-    setCurrent(src);
-  }, [src]);
-
-  if (!current) {
+  if (!current || (failedSrc === src && src === FALLBACK)) {
     return <div className="h-14 w-16 shrink-0 rounded-lg border border-border bg-accent" />;
   }
 
@@ -177,7 +174,7 @@ function RecImage({ src, alt }: { src: string; alt: string }) {
       width={64}
       height={56}
       className="h-14 w-16 shrink-0 rounded-lg border border-border object-cover"
-      onError={() => setCurrent((prev) => (prev === FALLBACK ? "" : FALLBACK))}
+      onError={() => setFailedSrc(src)}
     />
   );
 }

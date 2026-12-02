@@ -1,0 +1,25 @@
+# CARBONA
+
+> CARBONA (كربونة) presents carbon-footprint management and environmental-intelligence tools for Egyptian industry.
+
+## Public website
+
+- The home page describes CARBONA's carbon-accounting workflow, product capabilities, industry focus, pricing approach, and common carbon-accounting questions.
+- Product information covers activity-data collection, Scope 1, 2, and 3 emissions, analysis, recommendations, and reporting.
+- The site describes local compliance support for Egyptian businesses. It does not publish specific customer results, certifications, or testimonials.
+
+## Explore
+
+- [Product](/#product)
+- [Solutions](/#solutions)
+- [Resources and FAQ](/#resources)
+- [Pricing](/#pricing)
+- [Contact](/#contact)
+
+## Service availability
+
+The public marketing page works without service connections. Sign-in, account management, organization data, reports, and AI features require separately configured backend or AI service URLs. No AI response is generated when that service is disconnected.
+
+## Contact
+
+- Email: Carbona.info@gmail.com

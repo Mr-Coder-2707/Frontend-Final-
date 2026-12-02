@@ -2,12 +2,13 @@
 
 import { create } from "zustand";
 import { authApi } from "@/lib/api/auth";
+import { ApiError } from "@/lib/api/client";
 import type { SessionUser } from "@/lib/api/types";
 import { useSkinStore } from "@/store/skin";
 
 type SessionState = {
   user: SessionUser | null;
-  status: "loading" | "authenticated" | "unauthenticated";
+  status: "loading" | "authenticated" | "unauthenticated" | "error";
   load: () => Promise<void>;
   setUser: (user: SessionUser | null) => void;
   logout: () => Promise<void>;
@@ -28,12 +29,16 @@ export const useSession = create<SessionState>((set) => ({
   user: null,
   status: "loading",
   load: async () => {
+    set({ status: "loading" });
     try {
       const user = await authApi.me();
       adoptSkinFromUser(user);
       set({ user, status: "authenticated" });
-    } catch {
-      set({ user: null, status: "unauthenticated" });
+    } catch (error) {
+      set({
+        user: null,
+        status: error instanceof ApiError && error.status === 401 ? "unauthenticated" : "error",
+      });
     }
   },
   setUser: (user) => {

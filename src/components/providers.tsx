@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { useState } from "react";
 import { I18nProvider } from "@/lib/i18n";
 import { rehydrateSkinStore, useSkinStore } from "@/store/skin";
+import { useSession } from "@/store/session";
 
 /**
  * Applies the active theme skin to <html> and hydrates the persisted
@@ -27,6 +28,17 @@ function SkinApplier() {
   return null;
 }
 
+function SessionCacheReset() {
+  const userId = useSession((s) => s.user?.id ?? null);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    queryClient.clear();
+  }, [queryClient, userId]);
+
+  return null;
+}
+
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
     () =>
@@ -43,6 +55,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SessionCacheReset />
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
         <SkinApplier />
         <I18nProvider>{children}</I18nProvider>

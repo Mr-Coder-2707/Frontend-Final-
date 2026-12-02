@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -28,7 +28,7 @@ import { EmptyState, IconCircle, StatusBadge } from "@/components/shared/primiti
 import { cn } from "@/lib/utils";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const ACCEPTED_EXTENSIONS = ["csv", "json", "xlsx", "xls", "pdf"] as const;
+const ACCEPTED_EXTENSIONS = ["csv", "json"] as const;
 /** Canonical column names the import API expects (case-insensitive match). */
 const COLUMN_ALIASES: Record<string, string> = {
   month: "month",
@@ -119,33 +119,18 @@ export function UploadTab() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const stepTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [phase, setPhase] = useState<ImportPhase>("idle");
   const [activeStep, setActiveStep] = useState(0);
   const [lastFindings, setLastFindings] = useState<ImportFinding[] | null>(null);
-
-  const clearStepTimer = () => {
-    if (stepTimerRef.current) {
-      clearInterval(stepTimerRef.current);
-      stepTimerRef.current = null;
-    }
-  };
-
-  useEffect(() => clearStepTimer, []);
 
   const importMutation = useMutation({
     mutationFn: (payload: { filename: string; rows: Record<string, unknown>[] }) =>
       recordsApi.import(payload.filename, payload.rows),
     onMutate: () => {
-      clearStepTimer();
       setPhase("running");
-      setActiveStep(0);
-      stepTimerRef.current = setInterval(() => {
-        setActiveStep((s) => Math.min(s + 1, STEP_COUNT - 1));
-      }, 350);
+      setActiveStep(1);
     },
     onSuccess: (result, vars) => {
-      clearStepTimer();
       setPhase("done");
       setActiveStep(STEP_COUNT);
       if (result.rowsAdded > 0) {
@@ -154,20 +139,15 @@ export function UploadTab() {
         setLastFindings(result.findings);
         toast({ variant: "destructive", title: t("records.upload.parseError") });
       }
-      if (vars.filename.toLowerCase().endsWith(".pdf")) {
-        toast({ title: t("records.upload.pdfNote") });
-      }
       void queryClient.invalidateQueries({ queryKey: ["records"] });
       void queryClient.invalidateQueries({ queryKey: ["uploads"] });
       void queryClient.invalidateQueries({ queryKey: ["validation"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
     onError: () => {
-      clearStepTimer();
       setPhase("error");
       toast({ variant: "destructive", title: t("common.error") });
     },
-    onSettled: () => clearStepTimer(),
   });
 
   const handleFile = async (file: File) => {
@@ -197,8 +177,6 @@ export function UploadTab() {
           parseFailed = true;
         }
       }
-      // xlsx / xls / pdf cannot be parsed client-side — send empty rows and let
-      // the backend record the upload.
     } catch {
       parseFailed = true;
     }
@@ -220,7 +198,7 @@ export function UploadTab() {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".csv,.xlsx,.xls,.pdf,.json"
+        accept=".csv,.json"
         className="hidden"
         aria-hidden="true"
         tabIndex={-1}

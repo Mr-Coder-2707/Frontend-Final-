@@ -2,6 +2,8 @@
 
 # dependencies
 node_modules
+/.prisma-client/
+/.pnpm-store/
 /.pnp
 .pnp.*
 .yarn/*
@@ -20,6 +22,12 @@ node_modules
 # production
 /build
 
+# local database files
+/db/*.db
+/db/*.db-journal
+/db/*.db-shm
+/db/*.db-wal
+
 # misc
 .DS_Store
 *.pem
@@ -32,6 +40,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel

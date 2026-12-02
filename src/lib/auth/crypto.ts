@@ -6,7 +6,14 @@ import crypto from "crypto";
  * - HMAC-SHA256 signed session tokens (JWT-style, HS256)
  */
 
-const SECRET = process.env.AUTH_SECRET || "carbona-dev-secret-change-in-production";
+function authSecret(): string {
+  const configured = process.env.AUTH_SECRET?.trim();
+  if (configured && configured.length >= 32) return configured;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be configured with at least 32 characters in production.");
+  }
+  return "local-development-only-secret-change-before-deployment";
+}
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -40,7 +47,7 @@ function b64url(input: Buffer | string): string {
 export function signToken(payload: Omit<TokenPayload, "exp">, maxAgeSeconds: number): string {
   const header = b64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const body = b64url(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + maxAgeSeconds }));
-  const signature = crypto.createHmac("sha256", SECRET).update(`${header}.${body}`).digest("base64url");
+  const signature = crypto.createHmac("sha256", authSecret()).update(`${header}.${body}`).digest("base64url");
   return `${header}.${body}.${signature}`;
 }
 
@@ -48,7 +55,7 @@ export function verifyToken(token: string): TokenPayload | null {
   try {
     const [header, body, signature] = token.split(".");
     if (!header || !body || !signature) return null;
-    const expected = crypto.createHmac("sha256", SECRET).update(`${header}.${body}`).digest("base64url");
+    const expected = crypto.createHmac("sha256", authSecret()).update(`${header}.${body}`).digest("base64url");
     const a = Buffer.from(signature);
     const b = Buffer.from(expected);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;

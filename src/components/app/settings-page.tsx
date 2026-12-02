@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
-import { Building2, Loader2, Monitor, Moon, Sun } from "lucide-react";
+import { Building2, Camera, Loader2, Monitor, Moon, Sun, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/primitives";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,10 +29,10 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { settingsApi } from "@/lib/api/settings";
+import { AVATAR_ACCEPTED_TYPES, fileToAvatarDataUrl } from "@/lib/avatar";
 import { useI18n, useI18nStore, type DateFormat, type Lang } from "@/lib/i18n";
 import { navigate } from "@/lib/router";
 import { useSession } from "@/store/session";
-import { SkinGrid } from "@/components/shared/skin-switcher";
 import { cn } from "@/lib/utils";
 
 const DATE_FORMATS: DateFormat[] = ["MMM DD, YYYY", "DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"];
@@ -53,6 +54,7 @@ export function SettingsPage() {
   const [name, setName] = useState(user?.name ?? "");
   const [changeOpen, setChangeOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const profileMut = useMutation({
     mutationFn: () => settingsApi.updateProfile({ name: name.trim() }),
@@ -63,6 +65,34 @@ export function SettingsPage() {
     onError: () => toast({ title: t("common.error"), variant: "destructive" }),
   });
 
+  const avatarMut = useMutation({
+    mutationFn: (avatar: string) => settingsApi.updateProfile({ avatar }),
+    onSuccess: (updated, avatar) => {
+      setUser(updated);
+      toast({
+        title: t(avatar ? "settings.profile.avatarUpdated" : "settings.profile.avatarRemoved"),
+      });
+    },
+    onError: () => toast({ title: t("settings.profile.avatarError"), variant: "destructive" }),
+  });
+
+  const handleAvatarFile = async (file: File) => {
+    if (avatarMut.isPending) return;
+    try {
+      // Crop + downscale in the browser before anything leaves the device.
+      avatarMut.mutate(await fileToAvatarDataUrl(file));
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      const key =
+        code === "INVALID_TYPE"
+          ? "avatarInvalidType"
+          : code === "FILE_TOO_LARGE"
+            ? "avatarTooLarge"
+            : "avatarError";
+      toast({ title: t(`settings.profile.${key}`), variant: "destructive" });
+    }
+  };
+
   const prefsMut = useMutation({
     mutationFn: settingsApi.updatePreferences,
     onSuccess: (updated) => setUser(updated),
@@ -72,6 +102,7 @@ export function SettingsPage() {
   if (!user) return null;
 
   const prefs = user.preferences ?? {};
+  const avatarSrc = prefs.avatar;
   const notifications = (
     [
       { key: "notifyProduction" as const, title: t("settings.preferences.notifProduction"), desc: t("settings.preferences.notifProductionDesc") },
@@ -122,6 +153,68 @@ export function SettingsPage() {
             <section className="rounded-xl border bg-card p-6">
               <h2 className="display text-lg font-semibold tracking-tight">{t("settings.profile.title")}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{t("settings.profile.subtitle")}</p>
+
+              {/* Profile photo */}
+              <div className="mt-5 flex flex-wrap items-center gap-4 rounded-lg border border-border p-4">
+                <div className="relative shrink-0">
+                  <UserAvatar
+                    name={user.name}
+                    src={avatarSrc}
+                    className="size-16 sm:size-20"
+                    fallbackClassName="text-lg sm:text-xl"
+                  />
+                  {avatarMut.isPending && (
+                    <span className="absolute inset-0 grid place-items-center rounded-full bg-background/75">
+                      <Loader2 className="size-5 animate-spin text-muted-foreground" aria-hidden="true" />
+                      <span className="sr-only">{t("settings.profile.avatarSaving")}</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{t("settings.profile.photo")}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{t("settings.profile.photoHint")}</p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => avatarInputRef.current?.click()}
+                      disabled={avatarMut.isPending}
+                    >
+                      <Camera aria-hidden="true" />
+                      {avatarSrc ? t("settings.profile.changePhoto") : t("settings.profile.uploadPhoto")}
+                    </Button>
+                    {avatarSrc && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-muted-foreground"
+                        onClick={() => avatarMut.mutate("")}
+                        disabled={avatarMut.isPending}
+                      >
+                        <Trash2 aria-hidden="true" />
+                        {t("settings.profile.removePhoto")}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept={AVATAR_ACCEPTED_TYPES.join(",")}
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) void handleAvatarFile(file);
+                  }}
+                />
+              </div>
 
               <form
                 className="mt-5 space-y-4"
@@ -210,20 +303,6 @@ export function SettingsPage() {
               <p className="mt-1 text-sm text-muted-foreground">{t("settings.preferences.subtitle")}</p>
 
               <div className="mt-5 space-y-6">
-                {/* Appearance — theme skin */}
-                <div>
-                  <p className="text-sm font-medium">{t("settings.preferences.themeStyle")}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{t("settings.preferences.themeStyleDesc")}</p>
-                  <div className="mt-3">
-                    <SkinGrid
-                      onSelect={(skin) => {
-                        prefsMut.mutate({ skin });
-                        toast({ title: t("settings.preferences.saved") });
-                      }}
-                    />
-                  </div>
-                </div>
-
                 {/* Appearance — light / dark mode */}
                 <div>
                   <p className="text-sm font-medium">{t("settings.preferences.mode")}</p>

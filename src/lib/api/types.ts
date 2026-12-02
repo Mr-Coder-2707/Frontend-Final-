@@ -32,6 +32,12 @@ export type UserPreferences = {
   dateFormat?: string;
   language?: "en" | "ar";
   skin?: ThemeSkin;
+  /**
+   * Profile photo, stored as a small square data URL (downscaled client-side
+   * before upload). Lives in the flexible preferences JSON column so avatars
+   * need no schema migration.
+   */
+  avatar?: string;
   notifyProduction?: boolean;
   notifyReport?: boolean;
   notifyInsights?: boolean;

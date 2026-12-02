@@ -1,4 +1,4 @@
-import { get, post } from "./client";
+import { apiUrl, get, post } from "./client";
 import type { MonthlyRecord, UploadFile, ValidationCheck } from "./types";
 
 export const recordsApi = {
@@ -7,12 +7,14 @@ export const recordsApi = {
     post<{ upload: UploadFile; rowsAdded: number; findings: { row: number; field: string; message: string }[] }>(
       "/records/import",
       { filename, rows },
+      undefined,
+      120_000,
     ),
   uploads: () => get<UploadFile[]>("/records/uploads"),
   validation: () => get<{ checks: ValidationCheck[]; findings: { upload: string; items: { row: number; field: string; message: string }[] }[] }>(
     "/records/validation",
   ),
-  exportUrl: () => `/api/records/export`,
+  exportUrl: () => apiUrl("/records/export"),
   templateContent: () => buildTemplateCsv(),
 };
 

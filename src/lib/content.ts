@@ -261,7 +261,7 @@ export const FOOTER_LINKS = [
     title: "Resources",
     links: [
       { label: "FAQ", href: "#faq" },
-      { label: "Watch demo", href: "#top" },
+      { label: "Explore platform", href: "#platform" },
       { label: "Get started", href: "#cta" },
     ],
   },

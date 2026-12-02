@@ -5,9 +5,11 @@ import { AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useRoute, navigate } from "@/lib/router";
 import { useSession } from "@/store/session";
+import { useI18n } from "@/lib/i18n";
 import { LandingPage } from "@/components/site/landing";
 import { NotFound } from "@/components/shared/not-found";
 import { SplashScreen } from "@/components/shared/splash-screen";
+import { Button } from "@/components/ui/button";
 
 /**
  * Route-level code splitting.
@@ -69,6 +71,21 @@ const SettingsPage = dynamic(
 
 const AUTH_ROUTES = ["/login", "/register/type", "/register/company", "/register/employee", "/forgot-password"];
 
+const PRIVATE_ROUTE_TITLES: Record<string, string> = {
+  "/login": "Sign in",
+  "/register/type": "Create an account",
+  "/register/company": "Company registration",
+  "/register/employee": "Employee registration",
+  "/forgot-password": "Password recovery",
+  "/dashboard": "Dashboard",
+  "/admin/employees": "Employee administration",
+  "/records": "Emissions records",
+  "/production": "Production",
+  "/reports": "Reports",
+  "/ai-assistant": "AI assistant",
+  "/settings": "Settings",
+};
+
 const APP_ROUTES: Record<string, () => React.ReactNode> = {
   "/dashboard": () => <DashboardPage />,
   "/admin/employees": () => <AdminPage />,
@@ -81,8 +98,45 @@ const APP_ROUTES: Record<string, () => React.ReactNode> = {
 
 export function AppRoot() {
   const route = useRoute();
+  const { t } = useI18n();
   const status = useSession((s) => s.status);
   const load = useSession((s) => s.load);
+  const setUser = useSession((s) => s.setUser);
+
+  useEffect(() => {
+    const isPublicRoute = route === "/" || route === "";
+    const title = isPublicRoute
+      ? "Carbon Footprint Management for Egyptian Industry | CARBONA"
+      : `${PRIVATE_ROUTE_TITLES[route] ?? "Page not found"} | CARBONA`;
+    const robotsContent = isPublicRoute ? "index, follow" : "noindex, nofollow";
+    const syncMetadata = () => {
+      if (document.title !== title) document.title = title;
+
+      for (const selector of ['meta[name="robots"]', 'meta[name="googlebot"]']) {
+        document.querySelectorAll<HTMLMetaElement>(selector).forEach((meta) => {
+          if (meta.content !== robotsContent) meta.content = robotsContent;
+        });
+      }
+    };
+
+    syncMetadata();
+    const observer = new MutationObserver(syncMetadata);
+    observer.observe(document.head, {
+      attributes: true,
+      attributeFilter: ["content"],
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+
+    return () => observer.disconnect();
+  }, [route]);
+
+  useEffect(() => {
+    const handleSessionExpired = () => setUser(null);
+    window.addEventListener("carbona:session-expired", handleSessionExpired);
+    return () => window.removeEventListener("carbona:session-expired", handleSessionExpired);
+  }, [setUser]);
 
   useEffect(() => {
     if (status === "loading") void load();
@@ -126,7 +180,18 @@ export function AppRoot() {
           <AuthPages route={route} />
         ) : // Protected app routes
         isAppRoute ? (
-          <AppShell>{APP_ROUTES[route]()}</AppShell>
+          status === "error" ? (
+            <div className="flex min-h-svh items-center justify-center bg-background px-4">
+              <div role="alert" className="max-w-md text-center">
+                <p className="text-sm text-muted-foreground">{t("common.serviceUnavailable")}</p>
+                <Button className="mt-4" onClick={() => void load()}>
+                  {t("common.retry")}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <AppShell>{APP_ROUTES[route]()}</AppShell>
+          )
         ) : (
           <NotFound />
         )
