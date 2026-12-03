@@ -1,7 +1,9 @@
 #!/bin/bash
 
 # 配置项
-ROOT_DIR="/home/z/my-project/mini-services"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+ROOT_DIR="${MINI_SERVICES_DIR:-${PROJECT_DIR:-$PROJECT_ROOT}/mini-services}"
 
 main() {
     echo "🚀 开始批量安装依赖..."

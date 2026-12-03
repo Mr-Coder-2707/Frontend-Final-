@@ -33,20 +33,20 @@ identified and fixed the following. Brand identity untouched throughout.
   span to `/65`; radial glow blobs softened.
 - Card hover transitions standardized to 150ms color-only (reduced-motion safe).
 
-**Verified (agent-browser)**
+**Browser verified**
 - Early-access form: success state + toast; Prisma insert committed (35ms).
 - Product dropdown, mobile sheet, demo dialog, anchor offsets (88px) all work.
 - No horizontal overflow at 320/390/768/1440; lint clean; no runtime errors.
 
 ## 0. State of the codebase
 
-The sandbox project contains only the default Z.ai scaffold: `src/app/page.tsx`
-renders a placeholder logo, `globals.css` has default shadcn neutral tokens,
-`layout.tsx` has Z.ai metadata. There is **no existing Carbona implementation in
-code** — the established Carbona identity lives entirely in the provided hero
-screenshot. Therefore this rebuild treats the screenshot as the single source of
-truth for brand identity, and namethatui.com as the reference for execution
-quality.
+At the start of the rebuild, the project contained a generic starter scaffold:
+`src/app/page.tsx` rendered a placeholder logo, `globals.css` had default shadcn
+neutral tokens, and the layout contained starter metadata. There was **no
+existing Carbona implementation in code** — the established Carbona identity
+lived in the provided hero screenshot. Therefore this rebuild treated the
+screenshot as the source of truth for brand identity, and namethatui.com as the
+reference for execution quality.
 
 Constraint: the user-visible surface is the `/` route only, so all "pages"
 (Product, Solutions, Resources, Pricing) are implemented as anchor-linked

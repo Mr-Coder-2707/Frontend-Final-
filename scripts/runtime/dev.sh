@@ -2,10 +2,10 @@
 
 set -euo pipefail
 
-# 获取脚本所在目录（.zscripts）
+# Resolve the repository root from this script's location.
 # 使用 $0 获取脚本路径（与 build.sh 保持一致）
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 log_step_start() {
 	local step_name="$1"
@@ -31,6 +31,7 @@ log_step_end() {
 start_mini_services() {
 	local mini_services_dir="$PROJECT_DIR/mini-services"
 	local started_count=0
+	local log_dir="$PROJECT_DIR/.runtime-logs"
 
 	log_step_start "Starting mini-services"
 	if [ ! -d "$mini_services_dir" ]; then
@@ -40,6 +41,7 @@ start_mini_services() {
 	fi
 
 	echo "Found mini-services directory, scanning for sub-services..."
+	mkdir -p "$log_dir"
 
 	for service_dir in "$mini_services_dir"/*; do
 		if [ ! -d "$service_dir" ]; then
@@ -67,11 +69,11 @@ start_mini_services() {
 			bun install
 			echo "[$service_name] Running bun run dev..."
 			exec bun run dev
-		) >"$PROJECT_DIR/.zscripts/mini-service-${service_name}.log" 2>&1 &
+		) >"$log_dir/mini-service-${service_name}.log" 2>&1 &
 
 		local service_pid=$!
 		echo "[$service_name] Started in background (PID: $service_pid)"
-		echo "[$service_name] Log: $PROJECT_DIR/.zscripts/mini-service-${service_name}.log"
+		echo "[$service_name] Log: $log_dir/mini-service-${service_name}.log"
 		disown "$service_pid" 2>/dev/null || true
 		started_count=$((started_count + 1))
 	done
